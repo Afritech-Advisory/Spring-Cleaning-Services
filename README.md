@@ -22,6 +22,9 @@ Pages read this file when they load. A value of `null` or an empty list keeps th
 | Photo strip | add WebP files (640x480) to `assets/work/` and list them in `workPhotos.items` |
 | City list | `serviceAreas.cities` |
 | Service photos | `services[].photo`, e.g. `"assets/services/deep.webp"` (1280x840) |
+| Example photos | `examplePhotos`: labelled stock photos that stand in until your own arrive. Each of your photos replaces its example automatically; `"show": false` takes them all off |
+
+What to photograph: open `photo-guide.html` on the live site (it is hidden from search engines and the menu). Photo sources and licences: `assets/examples/CREDITS.md`.
 
 Prices: the estimate tool and every "from" price are worked out from `pricing`, so they always match.
 

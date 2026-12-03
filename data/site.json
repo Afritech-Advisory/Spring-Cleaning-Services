@@ -57,8 +57,29 @@
   },
 
   "workPhotos": {
-    "_note": "List file names placed in /assets/work/ (WebP, 640x480). The photo strip stays hidden while this list is empty.",
+    "_note": "List file names placed in /assets/work/ (WebP, 640x480). While this list is empty the strip shows the example photos below, or stays hidden if examples are switched off.",
     "items": []
+  },
+
+  "examplePhotos": {
+    "_note": "Stock photos that show the kind of picture we need, each labelled 'Example photo' on the site. Your own photo replaces an example automatically: set owners.photo, a service's photo, or list files in workPhotos.items. Set show to false to remove every example at once. Free Pexels and Unsplash licences: see assets/examples/CREDITS.md. The guide for the owners is photo-guide.html.",
+    "show": true,
+    "owners": { "file": "assets/examples/team.webp", "width": 960, "height": 1200 },
+    "services": {
+      "recurring": "assets/examples/recurring.webp",
+      "deep": "assets/examples/deep.webp",
+      "move": "assets/examples/move.webp",
+      "commercial": "assets/examples/commercial.webp"
+    },
+    "work": [
+      { "file": "assets/examples/work-1.webp", "alt": "Example photo: a tidy kitchen counter" },
+      { "file": "assets/examples/work-2.webp", "alt": "Example photo: a clean bathroom with a glass shower" },
+      { "file": "assets/examples/work-3.webp", "alt": "Example photo: a tidy living room" },
+      { "file": "assets/examples/work-4.webp", "alt": "Example photo: a clean bathroom sink" },
+      { "file": "assets/examples/work-5.webp", "alt": "Example photo: a clean bathtub and basin" },
+      { "file": "assets/examples/work-6.webp", "alt": "Example photo: vacuuming a carpet" },
+      { "file": "assets/examples/work-7.webp", "alt": "Example photo: a tidy sitting room" }
+    ]
   },
 
   "pricing": {

@@ -108,15 +108,17 @@
   });
 
   /* ---------- photo strip ---------- */
-  function setupStrip(items) {
+  function setupStrip(items, example) {
     var strip = $("[data-strip]");
     if (!strip || !items || !items.length) return;
     var track = $("[data-strip-track]", strip), html = "";
+    var note = $("[data-strip-note]", strip);
+    if (note) note.hidden = !example;
     var list = items.concat(items);
     list.forEach(function (it, i) {
       var file = typeof it === "string" ? it : it.file;
       var alt = typeof it === "string" ? "" : (it.alt || "");
-      html += '<li' + (i >= items.length ? ' aria-hidden="true"' : "") + '><img src="' + root + "assets/work/" + esc(file) +
+      html += '<li' + (i >= items.length ? ' aria-hidden="true"' : "") + '><img src="' + root + (example ? "" : "assets/work/") + esc(file) +
         '" width="320" height="240" loading="lazy" decoding="async" alt="' + (i >= items.length ? "" : esc(alt)) + '"></li>';
     });
     track.innerHTML = html;
@@ -223,8 +225,12 @@
       });
     }
 
+    // example photos stand in until the owners' own photos are listed; show:false takes them all off
+    var ex = S.examplePhotos && S.examplePhotos.show ? S.examplePhotos : null;
+    if (!ex) $$("[data-example]").forEach(function (el) { el.parentNode.removeChild(el); });
     var wp = S.workPhotos && S.workPhotos.items;
-    setupStrip(wp);
+    if (wp && wp.length) setupStrip(wp);
+    else if (ex && ex.work && ex.work.length) setupStrip(ex.work, true);
 
     // keep the estimate panel's extras in step with the price list
     (P.addons || []).forEach(function (a) {

@@ -19,8 +19,9 @@ B, P = S["business"], S["pricing"]
 SITE_URL = S["site"]["siteUrl"].rstrip("/") + "/"
 BASE = S["site"]["basePath"]
 PHONE, TEL = B["phoneDisplay"], B["phoneE164"]
-ASSET_VER = "2"
+ASSET_VER = "3"
 e = html.escape
+EX = S.get("examplePhotos") if (S.get("examplePhotos") or {}).get("show") else None
 
 
 # ---------- pricing (mirror of assets/js/estimate.js) ----------
@@ -400,10 +401,26 @@ def cta_buttons(primary_label="Get my estimate", light=False):
     return (f'<div class="btns"><a class="btn btn-primary btn-lg" href="#estimate" data-open-estimate data-event="estimate_start">{primary_label}</a>'
             f'<a class="btn {ghost} btn-lg" href="tel:{TEL}" data-event="call_click">{icon("phone",20)} Call {PHONE}</a></div>')
 
-def owners_visual(R, cls="owners-visual"):
+def example_owners(R, hero=False):
+    if not EX or S["owners"].get("photo") or not EX.get("owners"):
+        return ""
+    o = EX["owners"]
+    load = ' fetchpriority="high"' if hero else ' loading="lazy"'
+    return (f'<img class="ex-img" data-example src="{R}{e(o["file"])}" width="{o["width"]}" height="{o["height"]}"{load} decoding="async" '
+            f'alt="Example photo: a cleaning team in matching uniforms in a bright living room">'
+            f'<span class="ex-badge" data-example>Example photo · not our team</span>')
+
+def example_service(R, sid):
+    f = EX and not next((s for s in S["services"] if s["id"] == sid), {}).get("photo") and (EX.get("services") or {}).get(sid)
+    if not f:
+        return ""
+    return (f'<img class="ex-img" data-example src="{R}{e(f)}" width="640" height="420" loading="lazy" decoding="async" alt="">'
+            f'<span class="ex-badge" data-example>Example photo</span>')
+
+def owners_visual(R, cls="owners-visual", hero=False):
     return f"""<figure class="{cls}" data-owners-photo>
-  <div class="ov-art" aria-hidden="true">
-    <svg viewBox="0 0 400 480" width="400" height="480" preserveAspectRatio="xMidYMid slice">
+  <div class="ov-art">{example_owners(R, hero)}
+    <svg viewBox="0 0 400 480" width="400" height="480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><linearGradient id="ovg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d74a6"/><stop offset="1" stop-color="#21486c"/></linearGradient></defs>
       <rect width="400" height="480" fill="url(#ovg)"/>
       <circle cx="320" cy="90" r="120" fill="#fff" opacity=".06"/>
@@ -426,7 +443,7 @@ def service_cards(R):
                  f'{" a visit" if s["type"] == "regular" else ""}</p>') if s["type"] else '<p class="card-price">Priced for your space</p>'
         bullets = "".join(f"<li>{icon('check',18)}<span>{e(b)}</span></li>" for b in s["bullets"])
         out.append(f"""<article class="card svc-card reveal" data-service="{s["id"]}">
-  <div class="card-photo" data-service-photo="{s["id"]}"><span class="card-photo-ic">{icon(icons[s["id"]],40)}</span></div>
+  <div class="card-photo" data-service-photo="{s["id"]}"><span class="card-photo-ic">{icon(icons[s["id"]],40)}</span>{example_service(R, s["id"])}</div>
   <div class="card-body">
     <h3>{e(s["title"])}</h3>
     <ul class="ticks" data-service-bullets="{s["id"]}">{bullets}</ul>
@@ -606,13 +623,14 @@ def home():
       {cta_buttons()}
       <ul class="chips">{chips}</ul>
     </div>
-    <div class="hero-visual">{owners_visual(R)}
+    <div class="hero-visual">{owners_visual(R, hero=True)}
       <div class="hero-float"><span>Every 2 weeks, 3 bed / 2 bath</span><strong data-plan="biweekly">${PLAN["biweekly"]}</strong><span>a visit</span></div>
     </div>
   </div>
 </section>
 
 <section class="strip" data-strip hidden aria-label="Photos of our work">
+  <p class="strip-note" data-strip-note hidden>Example photos. Our own work photos are coming soon.</p>
   <div class="strip-viewport"><ul class="strip-track" data-strip-track></ul></div>
   <button class="strip-toggle" type="button" data-strip-toggle aria-pressed="false">{icon("pause",18)}<span>Pause photos</span></button>
 </section>
@@ -687,7 +705,7 @@ def about():
     return f"""{breadcrumbs(R, [("About", None)])}
 <section class="phero">
   <div class="wrap owners owners-hero">
-    {owners_visual(R)}
+    {owners_visual(R, hero=True)}
     <div>
       <p class="eyebrow">About us</p>
       <h1>Meet Cassius &amp; Jarlene</h1>
@@ -901,6 +919,94 @@ def terms():
   </div>
 </section>"""
 
+def photo_guide():
+    """A private checklist for the owners (noindex, not in the menu or sitemap)."""
+    def ticks(items):
+        return '<ul class="ticks">' + "".join(f"<li>{icon('check',18)}<span>{t}</span></li>" for t in items) + "</ul>"
+    def slot(n, title, where, img, w, h, items, alt):
+        return f"""<article class="card pg-slot">
+  <div class="pg-img"><img src="{img}" width="{w}" height="{h}" loading="lazy" decoding="async" alt="{e(alt)}"><span class="ex-badge">Example photo</span></div>
+  <div class="card-body">
+    <p class="eyebrow">Photo {n}</p>
+    <h2>{title}</h2>
+    <p class="fine">Where it goes: {where}</p>
+    {ticks(items)}
+  </div>
+</article>"""
+    svc = [("Recurring cleaning", "you or your team cleaning a living room or kitchen", "assets/examples/recurring.webp"),
+           ("Deep cleaning", "a close-up of detail work: a shower, an oven, baseboards", "assets/examples/deep.webp"),
+           ("Move-in / move-out", "an empty, finished room or kitchen, ready for the new owners", "assets/examples/move.webp"),
+           ("Office and commercial", "an office, shop or studio you clean, after hours", "assets/examples/commercial.webp")]
+    svc_html = "".join(f"""<figure class="pg-mini"><div class="pg-img"><img src="{f}" width="640" height="420" loading="lazy" decoding="async" alt=""><span class="ex-badge">Example photo</span></div>
+  <figcaption><strong>{t}</strong><span>{d}</span></figcaption></figure>""" for t, d, f in svc)
+    work = "".join(f'<li><img src="{w["file"]}" width="640" height="480" loading="lazy" decoding="async" alt="{e(w["alt"])}"></li>'
+                   for w in (EX or {}).get("work", [])[:4])
+    return f"""<section class="phero">
+  <div class="wrap phero-in">
+    <p class="eyebrow">For Cassius &amp; Jarlene</p>
+    <h1>The photos your website needs</h1>
+    <p class="lead">Your website shows labelled example photos for now. Each photo you send replaces one of them, so visitors see your real team and your real work. This page shows what to take for each spot.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap wrap-narrow pg">
+    {slot(1, "The two of you together", "the top of the home page and the About page", "assets/examples/team.webp", 960, 1200, [
+        "Both of you, side by side, in your work uniforms or matching shirts.",
+        "Daylight: face a window, or stand outside in the shade. No flash.",
+        "Smile and look at the camera. A tidy room, a client's front door or your van behind you works well.",
+        "Hold the phone upright, at chest height, and take ten or more. Send your three favorites.",
+      ], "Example photo: a cleaning team in matching uniforms in a bright living room")}
+
+    <article class="card pg-slot pg-wide">
+      <div class="card-body">
+        <p class="eyebrow">Photos 2 to 5</p>
+        <h2>One photo for each service</h2>
+        <p class="fine">Where they go: the four service cards on the home page</p>
+        <div class="pg-grid">{svc_html}</div>
+        {ticks([
+          "Hold the phone sideways (landscape).",
+          "Tidy the shot first, and turn on the room lights.",
+          "Leave out clients' faces, house numbers, mail and family photos.",
+        ])}
+      </div>
+    </article>
+
+    <article class="card pg-slot pg-wide">
+      <div class="card-body">
+        <p class="eyebrow">Photos 6 and up</p>
+        <h2>Your finished work</h2>
+        <p class="fine">Where they go: the moving photo strip on the home page</p>
+        <ul class="pg-work">{work}</ul>
+        {ticks([
+          "Finished kitchens, bathrooms and living rooms, six to ten photos.",
+          "Before-and-after pairs are best: take both from the same spot.",
+          "Ask the client first, and leave out anything personal.",
+          "Hold the phone sideways (landscape).",
+        ])}
+      </div>
+    </article>
+
+    <article class="card pg-slot pg-wide">
+      <div class="card-body">
+        <p class="eyebrow">Also needed</p>
+        <h2>Your Google review links</h2>
+        <p>These turn on the reviews section and the "Leave a review" button.</p>
+        <ol class="pg-steps">
+          <li>On your phone, open Google Maps or Google Search, signed in to the account that manages your business.</li>
+          <li>Open your business profile and tap <strong>Ask for reviews</strong>. Copy that link.</li>
+          <li>Also copy the link to your reviews page (search for your business name and tap <strong>Reviews</strong>, then <strong>Share</strong>).</li>
+        </ol>
+      </div>
+    </article>
+
+    <div class="pg-send">
+      <h2>How to send them</h2>
+      <p>Send the original photos from your phone's gallery to Andrew. Screenshots and photos sent through Facebook come out blurry, so please avoid those. If your phone asks, choose <strong>Actual size</strong>.</p>
+    </div>
+  </div>
+</section>"""
+
 def notfound():
     return f"""<section class="sec nf">
   <div class="wrap wrap-narrow center">
@@ -948,6 +1054,10 @@ PAGES = [
          title="Terms | Spring Cleaning Services",
          desc="Estimates, no-contract scheduling, what's included and our 24-hour re-clean promise at Spring Cleaning Services, Atlanta.",
          body=terms),
+    dict(path="photo-guide.html", slug="guide", active=None, noindex=True,
+         title="Photo guide for the owners | Spring Cleaning Services",
+         desc="What to photograph for the Spring Cleaning Services website: the team photo, one photo per service, finished work and the Google review links.",
+         body=photo_guide),
     dict(path="404.html", slug="nf", active=None, abs=BASE, noindex=True,
          title="Page not found | Spring Cleaning Services",
          desc="This page could not be found. Get your Spring Cleaning Services estimate in 60 seconds or text the owners.",
