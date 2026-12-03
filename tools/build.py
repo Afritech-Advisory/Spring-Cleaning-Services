@@ -19,7 +19,7 @@ B, P = S["business"], S["pricing"]
 SITE_URL = S["site"]["siteUrl"].rstrip("/") + "/"
 BASE = S["site"]["basePath"]
 PHONE, TEL = B["phoneDisplay"], B["phoneE164"]
-ASSET_VER = "1"
+ASSET_VER = "2"
 e = html.escape
 
 
@@ -104,7 +104,7 @@ def head(page, R, abs_base=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js");if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.classList.add("motion")</script>
 <title>{e(page["title"])}</title>
 <meta name="description" content="{e(page["desc"])}">
 <link rel="canonical" href="{url}">
@@ -382,6 +382,7 @@ def estimate_panel():
 
 def scripts(R):
     return f"""<script src="{R}assets/js/estimate.js?v={ASSET_VER}" defer></script>
+<script src="{R}assets/js/motion.js?v={ASSET_VER}" defer></script>
 <script src="{R}assets/js/site.js?v={ASSET_VER}" defer></script>"""
 
 def page_html(page, body):
@@ -591,8 +592,8 @@ def home():
     R = ""
     chips = "".join(f'<li>{icon(i,18)}<span>{t}</span></li>' for i, t in (("shield", "Insured"), ("people", "Owner-run"), ("refresh", "Free re-clean")))
     stats = """<div class="wrap stats reveal">
-  <div><strong>10+</strong><span>years cleaning Atlanta homes and offices</span></div>
-  <div><strong>2</strong><span>owners who answer your texts themselves</span></div>
+  <div><strong data-count>10+</strong><span>years cleaning Atlanta homes and offices</span></div>
+  <div><strong data-count>2</strong><span>owners who answer your texts themselves</span></div>
   <div><strong>Free</strong><span>re-clean: tell us within 24 hours and we come back</span></div>
   <div><strong>$0</strong><span>sign-up: no contracts and no membership fees</span></div>
 </div>"""
@@ -600,7 +601,7 @@ def home():
   <div class="wrap hero-in">
     <div class="hero-copy">
       <p class="eyebrow">{icon("pin",18)} Serving Metro Atlanta</p>
-      <h1 id="hero-h">A cleaner home, with the owners just a text away.</h1>
+      <h1 id="hero-h" class="mt"><span class="mt-ghost" aria-hidden="true">A cleaner home, with the owners just a text away.</span><span class="mt-fill">A cleaner home, with the owners just a text away.</span><span class="mt-edge" aria-hidden="true"></span></h1>
       <p class="lead">For more than 10 years, Cassius and Jarlene have cleaned homes and offices across metro Atlanta. See your estimate in 60 seconds, then send it straight to them. No call center, no membership, and a free re-clean if we miss anything.</p>
       {cta_buttons()}
       <ul class="chips">{chips}</ul>

@@ -314,7 +314,7 @@
 
   /* ---------- estimate panel ---------- */
   var panel = $("#estimate"), scrim = $("[data-est-scrim]"), form = panel && $("[data-est-form]", panel);
-  var step = 1, lastFocus = null, completed = false;
+  var step = 1, lastFocus = null, completed = false, lastOrigin = null;
   var stepNames = { 1: "Your home", 2: "Your details", 3: "Send" };
 
   function state() {
@@ -348,7 +348,9 @@
       note = r.first ? "Includes the extra time a first clean takes" : "Choose a schedule to save up to 20%";
     }
     $("[data-est-label]", panel).textContent = label;
-    $("[data-est-price]", panel).textContent = money(price);
+    var priceEl = $("[data-est-price]", panel);
+    if (window.SpringMotion && SpringMotion.enabled && !panel.hidden) SpringMotion.countTo(priceEl, price, 0.45);
+    else priceEl.textContent = money(price);
     $("[data-est-note]", panel).textContent = note;
     return { s: s, r: r, label: label, price: price };
   }
@@ -424,10 +426,14 @@
     if (opts.type) { var ty = $('input[name="type"][value="' + opts.type + '"]', form); if (ty) ty.checked = true; }
     if (opts.addon) { var ad = $('input[name="addons"][value="' + opts.addon + '"]', form); if (ad) ad.checked = true; }
     lastFocus = doc.activeElement;
+    lastOrigin = opts.origin || null;
     setMenu(false);
     scrim.hidden = false; panel.hidden = false;
     doc.body.classList.add("est-open");
-    requestAnimationFrame(function () { panel.classList.add("show"); scrim.classList.add("show"); });
+    requestAnimationFrame(function () { scrim.classList.add("show"); });
+    var show = function () { panel.classList.add("show"); };
+    if (window.SpringMotion && SpringMotion.enabled && lastOrigin) SpringMotion.morphOpen(lastOrigin, panel, show);
+    else requestAnimationFrame(show);
     completed = false;
     goStep(1);
     update();
@@ -436,10 +442,11 @@
 
   function closePanel(fromPop) {
     if (!panel || panel.hidden) return;
+    if (window.SpringMotion && SpringMotion.enabled && lastOrigin) SpringMotion.morphClose(lastOrigin, panel);
     panel.classList.remove("show"); scrim.classList.remove("show");
     doc.body.classList.remove("est-open");
     var finish = function () { panel.hidden = true; scrim.hidden = true; };
-    if (reduceMotion) finish(); else setTimeout(finish, 260);
+    if (reduceMotion) finish(); else setTimeout(finish, 180);
     if (!fromPop && location.hash === "#estimate") {
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ }
     }
@@ -451,7 +458,7 @@
       var t = ev.target.closest && ev.target.closest("[data-open-estimate]");
       if (!t) return;
       ev.preventDefault();
-      openPanel({ freq: t.getAttribute("data-freq"), type: t.getAttribute("data-type"), addon: t.getAttribute("data-addon") });
+      openPanel({ freq: t.getAttribute("data-freq"), type: t.getAttribute("data-type"), addon: t.getAttribute("data-addon"), origin: t });
     });
     $("[data-est-close]", panel).addEventListener("click", function () { closePanel(); });
     scrim.addEventListener("click", function () { closePanel(); });

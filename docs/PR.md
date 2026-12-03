@@ -17,11 +17,23 @@ Rebuilds the Spring Cleaning Services (Atlanta) site as 11 static pages. The con
 - Analytics hooks only (`data-event`: estimate_start, estimate_complete, call_click, text_click, form_sent). No third-party tracking.
 
 ### Checks
-- **Playwright: 886 passed, 0 failed** (`tests/run.mjs`). Every page at 1280, 768, 390 and 320px shows zero console errors and no horizontal overflow. The mobile menu opens and closes, and every visible estimate button opens the panel.
+- **Playwright: 928 passed, 0 failed** (`tests/run.mjs`). Every page at 1280, 768, 390 and 320px shows zero console errors and no horizontal overflow. The mobile menu opens and closes, and every visible estimate button opens the panel.
 - Estimate: 3 bed / 2 bath / every 2 weeks = **$200**, first clean = **$280**. The "from" prices of $120, $225 and $265 match the tool. The plans show weekly $190, every 2 weeks $200 and monthly $210.
 - Validation: every required field shows its own message when missing. The honeypot blocks the request (0 calls to the form service). A 500 response, a network error and a missing key all fall back to SMS. A 200 from Web3Forms or Formspree shows success.
 - **Lighthouse (mobile):** Accessibility 100 and Best Practices 100 on every page. SEO 100 on every page except 404, which scores 63 because it is noindex by design. **Performance 98–99** (measured on a local server).
 - Banned-word search (the six terms listed in the brief): **0 matches** in any site file.
+
+### Motion (Afritech motion system, Spring's own look)
+- `brand.md` and `MOTION.md` were written with the brand-intake method in Spring's colours (steel blue, pollen gold), with Montserrat and Inter. `CLAUDE.md` now carries the read-first rule. The owners' feeling words and reference frames are marked ASK ME.
+- **House motion:** entrances rise 24 px over 0.7 s with ease-out cubic, cards stagger by 0.1 s, and real numbers (10+, 2, plan and "from" prices) count up and stop exactly on their value.
+- **Effect 09, masked type:** the hero headline fills inside its letters, with a gold edge marker. The lead line then rises through a mask, and the owners' picture pushes in 5%.
+- **Effect 01, button to panel:** the "Get my estimate" button you press grows into the estimate panel, then shrinks back into it when the panel closes. The live price counts to each new value.
+- **Effect 07, spring stack:** the three plan cards fan out of a stack on springs. "Every 2 weeks" is the least damped and settles last, over a dashed ghost of its resting place.
+- **8-second loop for the owners' socials:** `motion/estimate-loop.html` (one clock, `window.seek()`, `?render`), exported to `estimate-loop.mp4` (1080×1350, 30 fps, 240 frames) and `estimate-loop.gif` (loops forever). Frame 0 and frame 8 are pixel-identical.
+- With prefers-reduced-motion, everything shows in its final state at once (tested).
+- Lighthouse after motion: Performance 98–99, Accessibility, Best Practices and SEO 100, CLS 0.001.
+
+<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/motion/estimate-loop.gif?raw=true" width="300">
 
 ### Waiting for the owners (all in `data/site.json`; nothing below shows on the live page until it's set)
 - [ ] **Real prices.** Confirm base 95, +30 per bedroom, +25 per bathroom, the multipliers, discounts and extras.
@@ -38,6 +50,7 @@ Rebuilds the Spring Cleaning Services (Atlanta) site as 11 static pages. The con
 - [ ] **The owners' own quote**
 - [ ] **Form endpoint key** (Web3Forms access key)
 - [ ] **The nine FAQ wordings from v2.** The nine shown are drafted only from facts stated on v2, and need swapping for the exact v2 questions.
+- [ ] **Motion:** 3 to 5 reference frames of motion they like, and their "feeling" words (MOTION.md ASK ME).
 - [ ] **Final domain.** Then update `site.siteUrl` and `site.basePath` and run `python3 tools/build.py`.
 
 ### Screenshots (390px and 1280px)

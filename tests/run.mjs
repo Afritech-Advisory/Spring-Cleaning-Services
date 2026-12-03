@@ -119,13 +119,14 @@ async function openFill(page) {
     const { ctx, page } = await newPage(browser, 390);
     await load(page, "index.html");
     await page.locator(".mbar [data-open-estimate]").click();
-    const price = () => page.locator("[data-est-price]").textContent();
+    const price = async () => { await page.waitForTimeout(650); return page.locator("[data-est-price]").textContent(); }; // prices count to their value
     const note = () => page.locator("[data-est-note]").textContent();
     ok((await price()) === "$200", `3 bed / 2 bath / every 2 weeks = $200 (got ${await price()})`);
     await page.locator('input[name="first"]').check();
     ok((await note()).includes("$280"), `first clean = $280 (got ${await note()})`);
     await page.locator('input[name="first"]').uncheck();
     // pure-function checks against the brief
+    await page.waitForTimeout(1200);
     const r = await page.evaluate(() => {
       const P = window.SPRING_SITE.pricing, c = window.SpringEstimate.calc;
       const s = (o) => Object.assign({ type: "regular", bedrooms: 3, bathrooms: 2, size: "s1", freq: "biweekly", first: false, addons: [] }, o);
@@ -156,6 +157,7 @@ async function openFill(page) {
     await load(page, "index.html");
     await page.locator('[data-freq="weekly"][data-open-estimate]').first().click();
     ok(await page.locator('input[name="freq"][value="weekly"]').isChecked(), "Weekly plan opens with weekly selected");
+    await page.waitForTimeout(650);
     ok((await page.locator("[data-est-price]").textContent()) === "$190", "weekly plan shows $190");
     await ctx.close();
   }
@@ -322,6 +324,40 @@ async function openFill(page) {
     await page.locator("[data-strip-toggle]").click();
     ok((await page.locator("[data-strip-toggle]").getAttribute("aria-pressed")) === "true", "photo strip pauses");
     ok(await page.locator("[data-cities-wrap]").isVisible(), "cities show once listed");
+    await ctx.close();
+  }
+
+  console.log("12. Motion (MOTION.md)");
+  {
+    const { ctx, page, errors } = await newPage(browser, 1280);
+    await load(page, "index.html");
+    ok(await page.evaluate(() => document.documentElement.classList.contains("motion")), "motion on when reduced motion is off");
+    await page.locator(".hdr-cta").click();
+    await page.waitForTimeout(120);
+    ok(await page.locator(".morph-shell").count() === 1, "effect 01: button shell morphs into the panel");
+    await page.waitForTimeout(600);
+    ok(await page.locator(".morph-shell").count() === 0 && await page.locator("#estimate.show").isVisible(), "effect 01: shell cleared, panel shown");
+    await page.keyboard.press("Escape"); await page.waitForTimeout(600);
+    ok(await page.locator(".morph-shell").count() === 0, "effect 01: shell cleared after closing");
+    await page.locator("#plans").scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+    const mid = await page.evaluate(() => Array.from(document.querySelectorAll(".plan")).map((c) => c.style.transform));
+    ok(mid.some((t) => t && t !== "none"), "effect 07: plan cards are springing");
+    await page.waitForTimeout(2600);
+    const end = await page.evaluate(() => Array.from(document.querySelectorAll(".plan")).map((c) => c.style.transform + "|" + getComputedStyle(c).opacity));
+    ok(end.every((t) => t === "|1"), "effect 07: cards settle exactly at rest: " + end);
+    ok((await page.locator('.plan [data-plan="biweekly"]').textContent()) === "$200", "plan price lands exactly on $200");
+    await page.locator(".stats").scrollIntoViewIfNeeded(); await page.waitForTimeout(1300);
+    ok((await page.locator(".stats strong").first().textContent()) === "10+", "stat counts up and lands on 10+");
+    ok(errors.length === 0, "motion: no console errors " + errors.join(" | "));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await newPage(browser, 390, { reduce: true });
+    await load(page, "index.html");
+    ok(!(await page.evaluate(() => document.documentElement.classList.contains("motion"))), "reduced motion: motion off");
+    await page.locator(".mbar [data-open-estimate]").click();
+    ok(await page.locator(".morph-shell").count() === 0, "reduced motion: no morph");
+    ok((await page.locator("[data-est-price]").textContent()) === "$200", "reduced motion: price shown at once");
     await ctx.close();
   }
 
