@@ -37,6 +37,10 @@ all prices rounded to the nearest $5
 
 Check: 3 bed / 2 bath / every 2 weeks = $200; first clean = $280.
 
+## Motion
+
+Read `MOTION.md` before animating anything. The site's motion lives in `assets/js/motion.js` and the motion section of `assets/css/site.css`. The 8-second social loop is `motion/estimate-loop.html`; to re-export it, load it with `?render`, call `window.seek()` for 240 frames at 30 fps and encode with ffmpeg.
+
 ## Developers
 
 - `python3 tools/build.py` rewrites every page from the shared header, footer and estimate panel.
