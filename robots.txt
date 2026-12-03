@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://afritech-advisory.github.io/spring-cleaning-services/sitemap.xml

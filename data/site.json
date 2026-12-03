@@ -1,0 +1,155 @@
+{
+  "_readme": "All owner-editable details live in this file. Pages read it when they load. A value of null or an empty list hides that part of the site until the owners confirm it. Run tools/build.py after changing siteUrl or basePath so sitemap.xml, canonical links and the 404 page follow.",
+
+  "business": {
+    "name": "Spring Cleaning Services",
+    "owners": "Cassius & Jarlene",
+    "tagline": "Professional. Trusted. Reliable.",
+    "phoneDisplay": "678-334-9143",
+    "phoneE164": "+16783349143",
+    "email": null,
+    "yearsInBusiness": "10+",
+    "region": "Atlanta and metro Atlanta",
+    "addressLocality": "Atlanta",
+    "addressRegion": "GA",
+    "addressCountry": "US",
+    "insured": true,
+    "hours": null,
+    "hoursSchema": null
+  },
+
+  "site": {
+    "siteUrl": "https://afritech-advisory.github.io/spring-cleaning-services/",
+    "basePath": "/spring-cleaning-services/"
+  },
+
+  "social": {
+    "facebook": null,
+    "instagram": null,
+    "tiktok": null,
+    "youtube": null,
+    "google": null
+  },
+
+  "reviews": {
+    "_note": "Set profileUrl (your Google Business Profile reviews link) to show the 'What our clients say' section. Set writeReviewUrl (the 'Ask for reviews' link from Google Business Profile) to give the review button a destination.",
+    "profileUrl": null,
+    "embedHtml": null,
+    "writeReviewUrl": null
+  },
+
+  "form": {
+    "_note": "provider is 'web3forms' or 'formspree'. Paste the Web3Forms access key (or the Formspree form ID) into key. While key is null, requests go by text message instead.",
+    "provider": "web3forms",
+    "key": null
+  },
+
+  "owners": {
+    "photo": null,
+    "photoWidth": 960,
+    "photoHeight": 1200,
+    "photoAlt": "Cassius and Jarlene, owners of Spring Cleaning Services",
+    "quote": null,
+    "story": [
+      "We started Spring Cleaning Services because we believe people should know who is coming into their home. More than 10 years later, we still run every booking ourselves.",
+      "When you text 678-334-9143, it reaches one of us. We keep notes on what matters in your home, so each visit starts where the last one finished, and we check in after your clean to make sure it was right."
+    ]
+  },
+
+  "workPhotos": {
+    "_note": "List file names placed in /assets/work/ (WebP, 640x480). The photo strip stays hidden while this list is empty.",
+    "items": []
+  },
+
+  "pricing": {
+    "_note": "The estimate tool and every 'from' price on the site are worked out from these numbers.",
+    "base": 95,
+    "perBedroom": 30,
+    "perBathroom": 25,
+    "typeMultiplier": { "regular": 1, "deep": 1.5, "move": 1.75 },
+    "sizes": [
+      { "id": "s1", "label": "Under 1,500 sq ft", "factor": 1 },
+      { "id": "s2", "label": "1,500–2,500 sq ft", "factor": 1 },
+      { "id": "s3", "label": "2,500–3,500 sq ft", "factor": 1.12 },
+      { "id": "s4", "label": "Over 3,500 sq ft", "factor": 1.25 }
+    ],
+    "firstCleanMultiplier": 1.2,
+    "frequencies": [
+      { "id": "weekly", "label": "Weekly", "discount": 0.20 },
+      { "id": "biweekly", "label": "Every 2 weeks", "discount": 0.15, "popular": true },
+      { "id": "monthly", "label": "Monthly", "discount": 0.10 },
+      { "id": "once", "label": "Just once", "discount": 0 }
+    ],
+    "addons": [
+      { "id": "oven", "label": "Inside the oven", "price": 35 },
+      { "id": "fridge", "label": "Inside the fridge", "price": 35 },
+      { "id": "windows", "label": "Inside windows", "price": 45 },
+      { "id": "pollen", "label": "Pollen detail", "price": 40 },
+      { "id": "pets", "label": "Pets in the home", "price": 15 }
+    ],
+    "roundTo": 5,
+    "minBedrooms": 1,
+    "maxBedrooms": 6,
+    "minBathrooms": 1,
+    "maxBathrooms": 5
+  },
+
+  "services": [
+    {
+      "id": "recurring",
+      "title": "Recurring cleaning",
+      "url": "services/recurring.html",
+      "type": "regular",
+      "photo": null,
+      "bullets": ["Weekly, every 2 weeks or monthly", "Save up to 20% on every visit", "We bring our own supplies and equipment"]
+    },
+    {
+      "id": "deep",
+      "title": "Deep cleaning",
+      "url": "services/deep-cleaning.html",
+      "type": "deep",
+      "photo": null,
+      "bullets": ["Everything in a regular clean, plus extra detail", "A good first clean or spring reset", "Add the oven, fridge or inside windows"]
+    },
+    {
+      "id": "move",
+      "title": "Move-in / move-out",
+      "url": "services/move-in-move-out.html",
+      "type": "move",
+      "photo": null,
+      "bullets": ["Everything in a regular clean, plus extra detail", "For the home you are leaving or moving into", "Price confirmed before we start"]
+    },
+    {
+      "id": "commercial",
+      "title": "Office cleaning",
+      "url": "services/commercial.html",
+      "type": null,
+      "photo": null,
+      "bullets": ["Evenings and weekends", "Restrooms and break rooms", "Floors, trash and suite move-outs"]
+    }
+  ],
+
+  "notIncluded": "Outside windows, carpet shampoo, mold or biohazard clean-up, moving heavy furniture, and laundry unless agreed in advance.",
+
+  "serviceAreas": {
+    "_note": "zipPattern decides what the ZIP checker accepts. Add confirmed cities to the list to show them on the site.",
+    "zipPattern": "^30[0-3][0-9]{2}$",
+    "summary": "Atlanta and metro Atlanta",
+    "cities": []
+  },
+
+  "faqs": {
+    "_note": "DRAFT: these nine answers use only facts from the v2 site. Replace the wording with the nine v2 questions before launch.",
+    "items": [
+      { "q": "How is my estimate worked out?", "a": "The estimate uses the type of clean, your bedrooms and bathrooms, the size of your home, how often you'd like us, and any extras. It assumes a home in normal condition with regular access. We confirm the final price with you before your first clean, and nothing is charged until you agree." },
+      { "q": "Why is a first clean priced higher?", "a": "If it's your first clean with us, or it has been more than a month since a professional clean, the first visit takes longer. Your regular price applies from the second visit." },
+      { "q": "Do I have to sign a contract?", "a": "No. There are no contracts, no membership fees and nothing to pay to sign up. You can change how often we come by sending us a text." },
+      { "q": "What if you miss something?", "a": "Text 678-334-9143 within 24 hours of your clean, with a photo if you can. We agree a time to come back, usually within two working days, and re-clean the area you named at no charge." },
+      { "q": "Who will be cleaning my home?", "a": "Cassius and Jarlene run every booking themselves, and our team is background-checked. We are insured." },
+      { "q": "Do you bring your own supplies?", "a": "Yes. We bring our own supplies and equipment. If you'd like us to use your products, just tell us." },
+      { "q": "What isn't included?", "a": "Outside windows, carpet shampoo, mold or biohazard clean-up, moving heavy furniture, and laundry unless agreed in advance." },
+      { "q": "Do you clean offices?", "a": "Yes. We clean small offices, shops and studios after hours on a set schedule, including evenings and weekends. Send us an office request and we'll reply by text." },
+      { "q": "Do you clean in my area?", "a": "We clean homes and offices across Atlanta and metro Atlanta. Check your ZIP code in the estimate tool, or text us and we'll confirm." }
+    ]
+  }
+}
