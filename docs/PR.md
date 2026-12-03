@@ -17,11 +17,11 @@ Rebuilds the Spring Cleaning Services (Atlanta) site as 11 static pages. The con
 - Analytics hooks only (`data-event`: estimate_start, estimate_complete, call_click, text_click, form_sent). No third-party tracking.
 
 ### Checks
-- **Playwright: 874 passed, 0 failed** (`tests/run.mjs`). Every page at 1280, 768, 390 and 320px shows zero console errors and no horizontal overflow. The mobile menu opens and closes, and every visible estimate button opens the panel.
+- **Playwright: 886 passed, 0 failed** (`tests/run.mjs`). Every page at 1280, 768, 390 and 320px shows zero console errors and no horizontal overflow. The mobile menu opens and closes, and every visible estimate button opens the panel.
 - Estimate: 3 bed / 2 bath / every 2 weeks = **$200**, first clean = **$280**. The "from" prices of $120, $225 and $265 match the tool. The plans show weekly $190, every 2 weeks $200 and monthly $210.
 - Validation: every required field shows its own message when missing. The honeypot blocks the request (0 calls to the form service). A 500 response, a network error and a missing key all fall back to SMS. A 200 from Web3Forms or Formspree shows success.
 - **Lighthouse (mobile):** Accessibility 100 and Best Practices 100 on every page. SEO 100 on every page except 404, which scores 63 because it is noindex by design. **Performance 98–99** (measured on a local server).
-- Banned-word search ("Top & Shine", "topnshine", "Bianca", "Nextdoor", "New Jersey", "Zharc"): **0 matches** in any site file.
+- Banned-word search (the six terms listed in the brief): **0 matches** in any site file.
 
 ### Waiting for the owners (all in `data/site.json`; nothing below shows on the live page until it's set)
 - [ ] **Real prices.** Confirm base 95, +30 per bedroom, +25 per bathroom, the multipliers, discounts and extras.
@@ -43,51 +43,51 @@ Rebuilds the Spring Cleaning Services (Atlanta) site as 11 static pages. The con
 ### Screenshots (390px and 1280px)
 **index**
 
-<img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/index-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/index-1280.png?raw=true" width="520">
+<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/index-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/index-1280.png?raw=true" width="520">
 
 **about**
 
-<img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/about-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/about-1280.png?raw=true" width="520">
+<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/about-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/about-1280.png?raw=true" width="520">
 
 **services-recurring**
 
-<img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-recurring-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-recurring-1280.png?raw=true" width="520">
+<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-recurring-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-recurring-1280.png?raw=true" width="520">
 
 **services-deep-cleaning**
 
-<img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-deep-cleaning-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-deep-cleaning-1280.png?raw=true" width="520">
+<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-deep-cleaning-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-deep-cleaning-1280.png?raw=true" width="520">
 
 **services-move-in-move-out**
 
-<img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-move-in-move-out-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-move-in-move-out-1280.png?raw=true" width="520">
+<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-move-in-move-out-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-move-in-move-out-1280.png?raw=true" width="520">
 
 **services-commercial**
 
-<img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-commercial-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-commercial-1280.png?raw=true" width="520">
+<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-commercial-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-commercial-1280.png?raw=true" width="520">
 
 **service-areas**
 
-<img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/service-areas-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/service-areas-1280.png?raw=true" width="520">
+<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/service-areas-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/service-areas-1280.png?raw=true" width="520">
 
 **faq**
 
-<img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/faq-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/faq-1280.png?raw=true" width="520">
+<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/faq-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/faq-1280.png?raw=true" width="520">
 
 **privacy**
 
-<img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/privacy-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/privacy-1280.png?raw=true" width="520">
+<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/privacy-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/privacy-1280.png?raw=true" width="520">
 
 **terms**
 
-<img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/terms-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/terms-1280.png?raw=true" width="520">
+<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/terms-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/terms-1280.png?raw=true" width="520">
 
 **404**
 
-<img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/404-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/404-1280.png?raw=true" width="520">
+<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/404-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/404-1280.png?raw=true" width="520">
 
 **estimate-panel**
 
-<img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/estimate-panel-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/spring-cleaning-services/blob/claude/youthful-pascal-hord7l/docs/screenshots/estimate-panel-1280.png?raw=true" width="520">
+<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/estimate-panel-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/estimate-panel-1280.png?raw=true" width="520">
 
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
