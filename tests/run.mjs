@@ -13,7 +13,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const SHOTS = process.argv.includes("--shots");
 const PAGES = ["index.html", "about.html", "services/recurring.html", "services/deep-cleaning.html",
   "services/move-in-move-out.html", "services/commercial.html", "service-areas.html", "faq.html",
-  "privacy.html", "terms.html", "404.html"];
+  "privacy.html", "terms.html", "photo-guide.html", "404.html"];
 const WIDTHS = [1280, 768, 390, 320];
 
 let pass = 0, fail = 0;
@@ -285,7 +285,12 @@ async function openFill(page) {
     ok((await page.locator("#faq .faq-item").count()) === 9, "nine FAQs on the home page");
     const b = page.locator("#faq .faq-item button").first();
     await b.click(); ok((await b.getAttribute("aria-expanded")) === "true", "FAQ opens");
-    ok(await page.locator("[data-strip]").isHidden(), "photo strip hidden with no work photos");
+    ok(await page.locator("[data-strip]").isVisible(), "photo strip shows the example photos while no work photos are listed");
+    ok(await page.locator("[data-strip-note]").isVisible(), "example photo strip is labelled");
+    ok((await page.locator("[data-strip-track] img").first().getAttribute("src")).includes("assets/examples/"), "strip uses the example files");
+    ok((await page.locator(".hero .ex-badge").textContent()).includes("not our team"), "hero team photo labelled as an example");
+    ok((await page.locator(".svc-card .ex-badge").count()) === 4, "all four service photos labelled as examples");
+    ok(await page.evaluate(() => [...document.querySelectorAll("img.ex-img")].every((i) => i.complete && i.naturalWidth > 0)), "example photos load");
     ok(await page.locator("[data-reviews-live]").isHidden(), "reviews hidden until a Google link is set");
     ok(await page.locator("[data-reviews-ask]").isVisible(), "honest review prompt shown");
     ok(await page.locator(".tb-hours").isHidden(), "hours hidden until confirmed");
@@ -321,10 +326,40 @@ async function openFill(page) {
     ok((await page.locator("[data-review-write]").getAttribute("href")).includes("review"), "review button uses the Google link");
     ok(await page.locator("[data-owners-quote]").first().isVisible(), "owners' quote shows once set");
     ok(await page.locator("[data-strip]").isVisible(), "photo strip shows once photos are listed");
+    ok(await page.locator("[data-strip-note]").isHidden(), "example label goes once real work photos are listed");
+    ok((await page.locator("[data-strip-track] img").first().getAttribute("src")).includes("assets/work/sample.webp"), "strip uses the owners' photos");
     await page.locator("[data-strip-toggle]").click();
     ok((await page.locator("[data-strip-toggle]").getAttribute("aria-pressed")) === "true", "photo strip pauses");
     ok(await page.locator("[data-cities-wrap]").isVisible(), "cities show once listed");
     await ctx.close();
+  }
+
+  console.log("10b. Example photos give way to the owners' own");
+  {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1200"/>';
+    const own = Object.assign({}, site, {
+      owners: Object.assign({}, site.owners, { photo: "assets/img/owners.webp" }),
+      services: site.services.map((s) => (s.id === "deep" ? Object.assign({}, s, { photo: "assets/img/deep.webp" }) : s))
+    });
+    const { ctx, page } = await newPage(browser, 1280, { route: async (pg) => {
+      await pg.route("**/data/site.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(own) }));
+      await pg.route("**/assets/img/*.webp", (r) => r.fulfill({ contentType: "image/svg+xml", body: svg }));
+    } });
+    await load(page, "index.html");
+    ok((await page.locator(".hero [data-owners-photo] img").getAttribute("src")).includes("assets/img/owners.webp"), "owners' photo replaces the example");
+    ok((await page.locator(".hero .ex-badge").count()) === 0, "example label goes with the owners' photo");
+    ok((await page.locator(".svc-card .ex-badge").count()) === 3, "a real service photo replaces its example only");
+    await ctx.close();
+
+    const off = Object.assign({}, site, { examplePhotos: Object.assign({}, site.examplePhotos, { show: false }) });
+    const t = await newPage(browser, 1280, { route: async (pg) => {
+      await pg.route("**/data/site.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(off) }));
+    } });
+    await load(t.page, "index.html");
+    ok((await t.page.locator("[data-example]").count()) === 0, "show:false takes every example photo off");
+    ok(await t.page.locator("[data-strip]").isHidden(), "show:false with no work photos hides the strip");
+    ok(await t.page.locator(".hero .ov-art svg").isVisible(), "illustration returns when examples are off");
+    await t.ctx.close();
   }
 
   console.log("12. Motion (MOTION.md)");
