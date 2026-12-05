@@ -9,12 +9,11 @@ ns2 = {}; i = src.index("LOGO_MARK = ("); exec(src[i:src.index("</svg>')", i)+8]
 STARTS = [0.6, 4.4, 10.9, 16.7, 24.3, 32.3]
 def dur(p): return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]).decode())
 vo = [[s, round(dur(os.path.join(HERE, "vo", f"vo{k+1}.mp3")), 3), t] for k, (s, t) in enumerate(zip(STARTS, ns["FILM_SCRIPT"]))]
-TOTAL = 42.5
+TOTAL = 41.5
 h = open(os.path.join(HERE, "stage.html"), encoding="utf-8").read()
-rep = {"/*FONTS*/": open(os.path.join(HERE, "fonts.css")).read(), "{{BARLOW}}": b64("barlow-condensed-700.ttf"),
-       "{{SOURCESANS}}": b64("source-sans-3-600.ttf"), "{{HERO}}": b64("cap/hero.webp"), "{{ESTIMATE}}": b64("cap/estimate.webp"),
-       "{{WHY}}": b64("cap/why.webp"), "{{PHONE}}": b64("cap/phone.webp"), "{{EMBLEM}}": b64("afritech-emblem.jpg"),
-       "{{LOGO}}": ns2["LOGO_MARK"].replace('width="40" height="40" ', ''), "{{VO}}": json.dumps(vo), "{{TOTAL}}": str(TOTAL)}
+rep = {"/*FONTS*/": open(os.path.join(HERE, "fonts.css")).read(), "{{HERO}}": b64("cap/hero.webp"), "{{ESTIMATE}}": b64("cap/estimate.webp"),
+       "{{WHY}}": b64("cap/why.webp"), "{{PHONE}}": b64("cap/phone.webp"),
+       "{{LOGO}}": ns2["LOGO_MARK"].replace('width="40" height="40" ', '', 1), "{{VO}}": json.dumps(vo), "{{TOTAL}}": str(TOTAL)}
 for k, v in rep.items(): h = h.replace(k, v)
 assert "{{" not in h
 open(os.path.join(ROOT, "motion", "how-it-works.html"), "w", encoding="utf-8").write(h)

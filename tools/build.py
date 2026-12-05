@@ -635,10 +635,10 @@ def film_section():
     return f"""<section class="sec" id="how-it-works" aria-labelledby="film-h">
   <div class="wrap film">
     <div class="film-frame reveal" data-film>
-      <video preload="none" playsinline poster="assets/video/how-it-works-poster.jpg" width="1920" height="1080" aria-label="How Spring Cleaning Services works, a 42-second video">
+      <video preload="none" playsinline poster="assets/video/how-it-works-poster.jpg" width="1920" height="1080" aria-label="How Spring Cleaning Services works, a 41-second video">
         <source src="assets/video/how-it-works.mp4" type="video/mp4">
       </video>
-      <button class="film-play" type="button" data-film-play><span class="pill"><span class="dot">{icon("play",26)}</span><span>Watch: how it works (42 s)</span></span></button>
+      <button class="film-play" type="button" data-film-play><span class="pill"><span class="dot">{icon("play",26)}</span><span>Watch: how it works (41 s)</span></span></button>
     </div>
     <div class="sec-head film-copy reveal">
       <p class="eyebrow">How it works</p>

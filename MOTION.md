@@ -127,9 +127,10 @@ The 8-second "estimate" loop (1080 x 1350, `motion/estimate-loop.html`):
 ## 8. The "how it works" video (5 Dec 2026)
 
 `motion/how-it-works.html` (one clock, `window.seek`, `?render`, `?fmt=reel`, `?loop=price|trust`),
-rebuilt by `motion/src/export.sh`. 42.5 s at 30 fps: hook title, the real home page, the real
+rebuilt by `motion/src/export.sh`. 41.5 s at 30 fps: hook title, the real home page, the real
 estimate panel down to the example price ($200 counting up, labelled "Example price"), the
-real "why" section with four facts, the phone with the Text button ringed in gold, the Spring
-end card, then the Afritech end card (Afritech colours and fonts, per the Afritech MOTION.md).
+real "why" section with four facts, the phone with the Text button ringed in gold, and it ends
+on the Spring end card: logo, "Get my estimate in 60 seconds", "Call or text 678-334-9143" and
+"Serving metro Atlanta". No Afritech card or branding: this is Spring's own video (Andrew, 5 Dec 2026).
 Every screen is a capture of this website; every fact is on the site.
 
