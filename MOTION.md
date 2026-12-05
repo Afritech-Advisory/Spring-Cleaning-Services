@@ -61,6 +61,15 @@ Fonts are embedded in every self-contained motion file.
 - **Loops (posts, GIFs):** 8 s. Move 0.0 to 2.2 s, hold to 6.6 s, return by 8.0 s.
   Something small stays alive in the hold.
 - **Video frame rate:** 30 fps.
+- **Services menu (added 5 Dec 2026):** on desktop the panel opens under the button over
+  0.22 s (fade, rise 8 px, scale from 98 %), its four services following 0.04 s apart, and
+  closes 0.16 s after the pointer leaves. On phones it opens as an accordion over 0.3 s.
+  The menu never waits for motion: links work from the first frame.
+- **Plan tabs (phones only, below 768 px):** the steel-blue marker slides to the chosen tab
+  over 0.45 s; the card rises 12 px in over 0.45 s and its price counts from the last price
+  to the new one over 0.45 s. Desktop keeps the spring stack.
+- **Section titles:** each rises through a mask over 0.8 s, 0.1 s after its block starts.
+- **Service photos:** uncover left to right over 0.9 s (ease-in-out), 0.15 s after the card.
 
 ## 4. How things move
 
@@ -74,6 +83,19 @@ Fonts are embedded in every self-contained motion file.
 - **One clock** in every exported loop: `window.seek(seconds)`, `?render` stops autoplay.
 - **Reduced motion:** with prefers-reduced-motion, everything appears in its final state
   at once. No exceptions.
+
+## 4b. Sound (Andrew, 5 Dec 2026)
+
+- **Music:** warm soul. The house track is "Soulful Serenity" by Arulo (Mixkit, Stock Music
+  Free License). Under a voice it sits at about 13 % volume; alone (end cards, loops) at
+  about 32 to 50 %. Fade in over 0.6 s, out over 2 s.
+- **Voice:** American English with a light Brazilian accent, female, slower and warm
+  (edge-tts pt-BR-ThalitaMultilingualNeural, rate -10 %, pitch -2 Hz). The owners' own
+  voices replace it whenever they record.
+- **Mix:** -16 LUFS integrated, true peak -1.5 dB, AAC 160 kb/s.
+- **Captions** are burned in on every video, word by word: Inter 600, 42 px on 1920 wide,
+  46 px on the Reel, ink on a white card, the spoken word in steel blue.
+- **The website never plays sound by itself.** The home video plays only when tapped.
 
 ## 5. Texture and finish
 
@@ -101,3 +123,14 @@ The 8-second "estimate" loop (1080 x 1350, `motion/estimate-loop.html`):
 4. 2.2 to 6.6 s: the hold. The gold sparkle twinkles and the "Send to the owners by text"
    bar fills.
 5. 6.6 to 8.0 s: the card folds back into the pill.
+
+## 8. The "how it works" video (5 Dec 2026)
+
+`motion/how-it-works.html` (one clock, `window.seek`, `?render`, `?fmt=reel`, `?loop=price|trust`),
+rebuilt by `motion/src/export.sh`. 41.5 s at 30 fps: hook title, the real home page, the real
+estimate panel down to the example price ($200 counting up, labelled "Example price"), the
+real "why" section with four facts, the phone with the Text button ringed in gold, and it ends
+on the Spring end card: logo, "Get my estimate in 60 seconds", "Call or text 678-334-9143" and
+"Serving metro Atlanta". No Afritech card or branding: this is Spring's own video (Andrew, 5 Dec 2026).
+Every screen is a capture of this website; every fact is on the site.
+

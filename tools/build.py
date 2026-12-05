@@ -19,7 +19,7 @@ B, P = S["business"], S["pricing"]
 SITE_URL = S["site"]["siteUrl"].rstrip("/") + "/"
 BASE = S["site"]["basePath"]
 PHONE, TEL = B["phoneDisplay"], B["phoneE164"]
-ASSET_VER = "3"
+ASSET_VER = "4"
 e = html.escape
 EX = S.get("examplePhotos") if (S.get("examplePhotos") or {}).get("show") else None
 
@@ -170,9 +170,19 @@ def header(R, active):
     def a(href, label, key):
         cur = ' aria-current="page"' if key == active else ""
         return f'<a href="{R}{href}"{cur}>{label}</a>'
-    svc = "".join(
-        f'<li><a href="{R}{s["url"]}"{" aria-current=\"page\"" if active == s["id"] else ""}>{e(s["title"])}</a></li>'
-        for s in S["services"])
+    icons = {"recurring": "calendar", "deep": "sparkle", "move": "box", "commercial": "building"}
+    def mega_item(s):
+        cur = ' aria-current="page"' if active == s["id"] else ""
+        price = (f'From <strong>${FROM[s["type"]]}</strong>{" a visit" if s["type"] == "regular" else ""}'
+                 if s["type"] else "Priced for your space")
+        return (f'<li><a href="{R}{s["url"]}"{cur}><span class="mega-ic" aria-hidden="true">{icon(icons[s["id"]],24)}</span>'
+                f'<span class="mega-txt"><span class="mega-t">{e(s["title"])}</span>'
+                f'<span class="mega-d">{e(s["bullets"][0 if s["id"] == "commercial" else 1])}</span>'
+                f'<span class="mega-p">{price}</span></span></a></li>')
+    svc = "".join(mega_item(s) for s in S["services"])
+    svc = (f'<div class="mega-wrap"><ul class="mega-list">{svc}</ul>'
+           f'<div class="mega-foot"><p>Not sure which you need? See your price in 60 seconds.</p>'
+           f'<a class="btn btn-primary" href="#estimate" data-open-estimate data-event="estimate_start">Get my estimate</a></div></div>')
     return f"""<header class="hdr" data-header>
   <div class="wrap hdr-in">
     {logo(R)}
@@ -182,7 +192,7 @@ def header(R, active):
         <li>{a("about.html", "About", "about")}</li>
         <li class="has-sub">
           <button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-services">Services {icon("chev",18)}</button>
-          <ul class="sub" id="sub-services">{svc}</ul>
+          <div class="sub mega" id="sub-services">{svc}</div>
         </li>
         <li>{a("service-areas.html", "Service Areas", "areas")}</li>
         <li>{a("faq.html", "FAQ", "faq")}</li>
@@ -470,9 +480,9 @@ def plans_section():
         d = int(disc(fid) * 100)
         pop = fid == "biweekly"
         tag = '<span class="plan-tag">Most popular</span>' if pop else ""
-        cards += f"""<article class="plan reveal{' plan-pop' if pop else ''}">
+        cards += f"""<article class="plan reveal{' plan-pop' if pop else ''}" id="plan-{fid}" data-plan-card="{fid}" aria-labelledby="plan-{fid}-h">
   {tag}
-  <h3>{label}</h3>
+  <h3 id="plan-{fid}-h">{label}</h3>
   <p class="plan-save">Save {d}% every visit</p>
   <p class="plan-price"><strong data-plan="{fid}">${PLAN[fid]}</strong><span> a visit</span></p>
   <p class="plan-note">Typical 3-bedroom, 2-bathroom home</p>
@@ -484,6 +494,12 @@ def plans_section():
       <p class="eyebrow">Recurring plans</p>
       <h2 id="plans-h">The more often we come, the less each visit costs</h2>
       <p>Prices for a typical 3-bedroom, 2-bathroom home. Your own estimate takes 60 seconds.</p>
+    </div>
+    <div class="plan-tabs" role="tablist" aria-label="Choose how often" data-plan-tabs hidden>
+      <button type="button" role="tab" id="tab-weekly" aria-controls="plan-weekly" aria-selected="false" tabindex="-1" data-tab="weekly">Weekly</button>
+      <button type="button" role="tab" id="tab-biweekly" aria-controls="plan-biweekly" aria-selected="true" data-tab="biweekly">Every 2 weeks</button>
+      <button type="button" role="tab" id="tab-monthly" aria-controls="plan-monthly" aria-selected="false" tabindex="-1" data-tab="monthly">Monthly</button>
+      <span class="plan-tabs-ink" aria-hidden="true"></span>
     </div>
     <div class="plans">{cards}</div>
     <p class="fine center">Your first clean is priced separately, because it takes longer. No contracts: change or pause by text.</p>
@@ -605,6 +621,34 @@ def breadcrumbs(R, trail):
 
 
 # ---------- pages ----------
+FILM_SCRIPT = [
+    "Need a cleaner you can actually reach?",
+    "Spring Cleaning Services is owner-run home and office cleaning across metro Atlanta.",
+    "Tell us about your home, and your estimate is ready in about sixty seconds.",
+    "For example, a three-bedroom, two-bathroom home cleaned every two weeks is two hundred dollars a visit.",
+    "We are insured, the team is background-checked, there are no contracts, and if we miss anything, the re-clean is free.",
+    "Get your estimate, and send it straight to Cassius and Jarlene by text.",
+]
+
+def film_section():
+    lines = "".join(f"<p>{e(x)}</p>" for x in FILM_SCRIPT)
+    return f"""<section class="sec" id="how-it-works" aria-labelledby="film-h">
+  <div class="wrap film">
+    <div class="film-frame reveal" data-film>
+      <video preload="none" playsinline poster="assets/video/how-it-works-poster.jpg" width="1920" height="1080" aria-label="How Spring Cleaning Services works, a 41-second video">
+        <source src="assets/video/how-it-works.mp4" type="video/mp4">
+      </video>
+      <button class="film-play" type="button" data-film-play><span class="pill"><span class="dot">{icon("play",26)}</span><span>Watch: how it works (41 s)</span></span></button>
+    </div>
+    <div class="sec-head film-copy reveal">
+      <p class="eyebrow">How it works</p>
+      <h2 id="film-h">From your home's details to a price, then a text to the owners</h2>
+      <p>Captions are on the video, so it works with the sound off. The price shown is an example for a typical 3-bedroom, 2-bathroom home.</p>
+      <details class="film-transcript"><summary>Read the transcript</summary>{lines}</details>
+    </div>
+  </div>
+</section>"""
+
 def home():
     R = ""
     chips = "".join(f'<li>{icon(i,18)}<span>{t}</span></li>' for i, t in (("shield", "Insured"), ("people", "Owner-run"), ("refresh", "Free re-clean")))
@@ -647,6 +691,8 @@ def home():
 </section>
 
 {stats}
+
+{film_section()}
 
 {reviews_section(R)}
 

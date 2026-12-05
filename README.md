@@ -44,6 +44,14 @@ Check: 3 bed / 2 bath / every 2 weeks = $200; first clean = $280.
 
 Read `MOTION.md` before animating anything. The site's motion lives in `assets/js/motion.js` and the motion section of `assets/css/site.css`. The 8-second social loop is `motion/estimate-loop.html`; to re-export it, load it with `?render`, call `window.seek()` for 240 frames at 30 fps and encode with ffmpeg.
 
+## Video and social pack
+
+- Home-page video: `assets/video/how-it-works.mp4` (41 s, captions burned in, plays only when tapped).
+- For the owners to post: `motion/social/how-it-works-reel-1080x1920.mp4` (Reel/TikTok), and three 8-second loops:
+  `motion/estimate-loop.gif`, `motion/social/loop-price.gif`, `motion/social/loop-trust.gif` (each loop also as an MP4 with music).
+- Rebuild everything with `motion/src/export.sh` after changing the script (`FILM_SCRIPT` in `tools/build.py`), the screens in
+  `motion/src/cap/` or the voice clips in `motion/src/vo/`. Music and voice: `motion/CREDITS.md`. Sound rules: MOTION.md section 4b.
+
 ## Developers
 
 - `python3 tools/build.py` rewrites every page from the shared header, footer and estimate panel.
