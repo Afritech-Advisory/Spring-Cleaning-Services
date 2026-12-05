@@ -153,9 +153,18 @@
 
   function init() {
     if (reduce) return;
+    // masked headlines: each section title rises through a mask when its block comes in
+    $$(".sec-head h2").forEach(function (h) {
+      if (h.querySelector(".mask")) return;
+      var m = doc.createElement("span"), i = doc.createElement("span");
+      m.className = "mask"; i.className = "mask-in";
+      while (h.firstChild) i.appendChild(h.firstChild);
+      m.appendChild(i); h.appendChild(m);
+    });
     stagger();
     // real numbers count up the first time they are seen
     onView($$("[data-count], [data-plan], .card-price [data-from], .from-big [data-from]"), function (el) {
+      if (el._target != null) return; // already counting to a live value (e.g. a plan tab)
       var p = parse(el.textContent); if (!p) return;
       countTo(el, p.n, 0.9, 0);
     });

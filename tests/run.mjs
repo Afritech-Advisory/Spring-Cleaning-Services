@@ -396,6 +396,79 @@ async function openFill(page) {
     await ctx.close();
   }
 
+  console.log("13. Round 2: services panel, plan tabs, masked titles, photo reveal, video");
+  {
+    const FROM = { regular: 120, deep: 225, move: 265 };
+    const { ctx, page, errors } = await newPage(browser, 1280);
+    await load(page, "index.html");
+    await page.hover(".sub-btn"); await page.waitForTimeout(450);
+    ok(await page.locator(".has-sub.open").count() === 1 && (await page.locator(".sub-btn").getAttribute("aria-expanded")) === "true", "panel opens on hover (desktop)");
+    ok(await page.locator(".mega-list li").count() === 4, "panel lists four services");
+    const prices = await page.locator(".mega-p").allTextContents();
+    ok(prices[0].includes(`$${FROM.regular}`) && prices[1].includes(`$${FROM.deep}`) && prices[2].includes(`$${FROM.move}`) && prices[3].includes("Priced for your space"),
+      "panel prices match the estimate logic: " + prices.join(" / "));
+    ok(await page.locator(".mega-foot [data-open-estimate]").isVisible(), "panel has the estimate button");
+    ok(await page.evaluate(() => getComputedStyle(document.querySelector(".mega-foot .btn")).color) === "rgb(255, 255, 255)", "panel button text is white");
+    await page.mouse.move(5, 880); await page.waitForTimeout(450);
+    ok(await page.locator(".has-sub.open").count() === 0, "panel closes when the pointer leaves");
+    await page.locator(".sub-btn").focus(); await page.keyboard.press("Enter"); await page.waitForTimeout(300);
+    ok(await page.locator(".has-sub.open").count() === 1, "panel opens from the keyboard");
+    await page.keyboard.press("Escape");
+    ok(await page.locator(".has-sub.open").count() === 0, "Esc closes the panel");
+    ok(await page.locator("[data-plan-tabs]").isHidden(), "plan tabs hidden on desktop");
+    ok(await page.locator(".sec-head h2 .mask-in").count() >= 5, "section titles wrapped for the masked rise");
+    ok((await page.locator("#plans-h").textContent()) === "The more often we come, the less each visit costs", "masked title text unchanged");
+    await page.locator("#services").scrollIntoViewIfNeeded(); await page.waitForTimeout(1400);
+    ok(await page.evaluate(() => [...document.querySelectorAll(".svc-card .card-photo")].every((el) => getComputedStyle(el, "::after").transform.startsWith("matrix(0"))), "service photos fully uncovered");
+    ok(await page.evaluate(() => [...document.querySelectorAll("img.ex-img")].every((i) => i.complete && i.naturalWidth > 0)), "photos loaded behind the reveal");
+    const film = page.locator("[data-film]");
+    ok(await film.count() === 1, "home has the how-it-works video");
+    const src = await page.locator("[data-film] source").getAttribute("src");
+    const head = await page.request.get(BASE + src); ok(head.status() === 200, "video file is served");
+    const poster = await page.request.get(BASE + (await page.locator("[data-film] video").getAttribute("poster"))); ok(poster.status() === 200, "video poster is served");
+    ok(!(await page.locator("[data-film] video").getAttribute("autoplay")), "video never autoplays");
+    await page.locator("[data-film-play]").click(); await page.waitForTimeout(1200);
+    const st = await page.evaluate(() => { const v = document.querySelector("[data-film] video"); return { t: v.currentTime, muted: v.muted, controls: v.controls }; });
+    ok(st.t > 0 && !st.muted && st.controls, "tapping play starts the video with sound and controls: " + JSON.stringify(st));
+    ok(await page.locator(".film-transcript p").count() === 6, "transcript has the six spoken lines");
+    ok(errors.length === 0, "round 2 desktop: no console errors " + errors.join(" | "));
+    await ctx.close();
+  }
+  {
+    const { ctx, page, errors } = await newPage(browser, 390);
+    await load(page, "index.html");
+    ok(await page.locator("[data-plan-tabs]").isVisible(), "plan tabs show on phones");
+    const vis = () => page.evaluate(() => [...document.querySelectorAll(".plans .plan")].filter((c) => !c.hidden).map((c) => c.dataset.planCard));
+    ok(JSON.stringify(await vis()) === '["biweekly"]', "phones start on the popular plan");
+    await page.locator("#plans").scrollIntoViewIfNeeded(); await page.waitForTimeout(1100);
+    await page.locator('[data-tab="weekly"]').click(); await page.waitForTimeout(700);
+    ok(JSON.stringify(await vis()) === '["weekly"]' && (await page.locator('#plan-weekly [data-plan]').textContent()) === "$190", "weekly tab shows one card and lands exactly on $190");
+    await page.locator('[data-tab="weekly"]').focus(); await page.keyboard.press("End"); await page.waitForTimeout(700);
+    ok((await page.locator('[data-tab="monthly"]').getAttribute("aria-selected")) === "true" && (await page.locator('#plan-monthly [data-plan]').textContent()) === "$210", "End key moves to monthly, $210");
+    await page.keyboard.press("ArrowRight"); await page.waitForTimeout(100);
+    ok((await page.locator('[data-tab="weekly"]').getAttribute("aria-selected")) === "true", "arrow keys wrap around the tabs");
+    ok((await page.locator("#plan-weekly").getAttribute("role")) === "tabpanel", "cards are tab panels on phones");
+    await page.locator("#plan-weekly [data-open-estimate]").click(); await page.waitForTimeout(700);
+    ok(await page.locator('input[name="freq"][value="weekly"]').isChecked(), "tabbed plan button still preselects the frequency");
+    await page.keyboard.press("Escape"); await page.waitForTimeout(500);
+    await page.locator(".burger").click(); await page.waitForTimeout(350); await page.locator(".sub-btn").click(); await page.waitForTimeout(450);
+    ok(await page.locator(".mega-list a").first().isVisible(), "phone menu opens the services list");
+    ok(await page.locator(".mega-foot").isHidden(), "phone menu skips the duplicate estimate button");
+    ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "no sideways scroll at 390");
+    ok(errors.length === 0, "round 2 phone: no console errors " + errors.join(" | "));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await newPage(browser, 390, { reduce: true });
+    await load(page, "index.html");
+    ok(await page.locator(".sec-head h2 .mask-in").count() === 0, "reduced motion: titles not masked");
+    await page.locator("#plans").scrollIntoViewIfNeeded();
+    await page.locator('[data-tab="monthly"]').click();
+    ok((await page.locator('#plan-monthly [data-plan]').textContent()) === "$210", "reduced motion: tab price shown at once");
+    ok(await page.evaluate(() => getComputedStyle(document.querySelector(".svc-card .card-photo"), "::after").display) === "none", "reduced motion: no photo cover");
+    await ctx.close();
+  }
+
   if (SHOTS) {
     console.log("11. Screenshots");
     fs.mkdirSync(path.join(ROOT, "docs/screenshots"), { recursive: true });

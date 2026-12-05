@@ -64,6 +64,89 @@
     doc.addEventListener("click", function (ev) {
       if (!li.contains(ev.target)) { b.setAttribute("aria-expanded", "false"); li.classList.remove("open"); }
     });
+    // desktop with a mouse: the panel also opens on hover, and waits a moment before closing
+    var hoverable = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches, shut = null;
+    function wide() { return window.innerWidth > 1020; }
+    li.addEventListener("mouseenter", function () {
+      if (!hoverable || !wide()) return;
+      clearTimeout(shut); b.setAttribute("aria-expanded", "true"); li.classList.add("open");
+    });
+    li.addEventListener("mouseleave", function () {
+      if (!hoverable || !wide()) return;
+      shut = setTimeout(function () { b.setAttribute("aria-expanded", "false"); li.classList.remove("open"); }, 160);
+    });
+    li.addEventListener("click", function (ev) {
+      if (ev.target.closest("a")) { b.setAttribute("aria-expanded", "false"); li.classList.remove("open"); }
+    });
+  });
+
+  /* ---------- plan tabs on phones ---------- */
+  $$("[data-plan-tabs]").forEach(function (bar) {
+    var plans = bar.nextElementSibling, tabs = $$("[role=tab]", bar), ink = $(".plan-tabs-ink", bar);
+    if (!plans || !plans.classList.contains("plans")) return;
+    var mq = window.matchMedia("(max-width: 767px)"), current = "biweekly";
+    function moveInk() {
+      var t = bar.querySelector('[aria-selected="true"]'); if (!t || !ink) return;
+      ink.style.width = t.offsetWidth + "px";
+      ink.style.transform = "translateX(" + (t.offsetLeft - 4) + "px)";
+    }
+    function priceOf(id) { var n = plans.querySelector('[data-plan="' + id + '"]'); return n ? (n._target || parseInt(n.textContent.replace(/\D/g, ""), 10)) : 0; }
+    function select(id, focus, animate) {
+      var from = priceOf(current);
+      current = id;
+      tabs.forEach(function (t) {
+        var on = t.getAttribute("data-tab") === id;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      $$(".plan", plans).forEach(function (c) {
+        var on = c.getAttribute("data-plan-card") === id;
+        c.hidden = !on;
+        if (on && animate) {
+          c.classList.remove("swap-in"); void c.offsetWidth; c.classList.add("swap-in");
+          var num = $("[data-plan]", c), M = window.SpringMotion;
+          if (num && M && M.enabled) { var v = parseInt(num.textContent.replace(/\D/g, ""), 10); if (v) M.countTo(num, v, 0.45, from); }
+        }
+      });
+      moveInk();
+    }
+    function apply() {
+      if (mq.matches) {
+        bar.hidden = false; plans.classList.add("tabbed");
+        $$(".plan", plans).forEach(function (c) { c.setAttribute("role", "tabpanel"); c.setAttribute("aria-labelledby", "tab-" + c.getAttribute("data-plan-card")); c.style.opacity = ""; c.classList.add("in"); });
+        select(current, false, false);
+      } else {
+        bar.hidden = true; plans.classList.remove("tabbed");
+        $$(".plan", plans).forEach(function (c) { c.hidden = false; c.removeAttribute("role"); c.setAttribute("aria-labelledby", "plan-" + c.getAttribute("data-plan-card") + "-h"); });
+      }
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { select(t.getAttribute("data-tab"), false, true); });
+      t.addEventListener("keydown", function (ev) {
+        var k = ev.key, n = null;
+        if (k === "ArrowRight") n = tabs[(i + 1) % tabs.length];
+        else if (k === "ArrowLeft") n = tabs[(i + tabs.length - 1) % tabs.length];
+        else if (k === "Home") n = tabs[0];
+        else if (k === "End") n = tabs[tabs.length - 1];
+        if (n) { ev.preventDefault(); select(n.getAttribute("data-tab"), true, true); }
+      });
+    });
+    if (mq.addEventListener) mq.addEventListener("change", apply); else if (mq.addListener) mq.addListener(apply);
+    window.addEventListener("resize", moveInk);
+    apply();
+  });
+
+  /* ---------- home video: plays with sound when tapped ---------- */
+  $$("[data-film]").forEach(function (box) {
+    var v = $("video", box), btn = $("[data-film-play]", box);
+    if (!v || !btn) return;
+    btn.addEventListener("click", function () {
+      btn.hidden = true; v.controls = true; v.muted = false;
+      var p = v.play(); if (p && p.catch) p.catch(function () { btn.hidden = false; });
+      track("video_play", { page: location.pathname });
+    });
+    v.addEventListener("ended", function () { btn.hidden = false; v.controls = false; v.currentTime = 0; });
   });
   function onScroll() { if (hdr) hdr.classList.toggle("scrolled", window.scrollY > 8); }
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
