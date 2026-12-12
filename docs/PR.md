@@ -1,4 +1,4 @@
-## Spring Cleaning Services, revision 3: no rates, free-quote form, new look
+## Spring Cleaning Services, revision 3 and 3.1: no rates, free-quote form, new look, bigger on phones
 
 Cassius and Jarlene were not happy with the rates on the site. This revision takes every price off, turns the estimate tool into a free-quote request, removes every stock photo, and moves the site to a warm cream look with serif headlines, glassy cards and round photo frames. For Andrew to check first; nothing goes to the owners from this PR.
 
@@ -33,30 +33,142 @@ Cassius and Jarlene were not happy with the rates on the site. This revision tak
 - New captures of the new site; the price card is replaced by a three-step quote card; the end card reads "Get a free quote", "Call or text 678-334-9143", "Serving metro Atlanta". Captions and the on-page transcript are updated. Spring's own end card, no Afritech branding.
 - Social pack: the Reel, plus two 8 s loops (`loop-quote` replaces `loop-price`, which showed $200; `loop-trust` redone). The old `estimate-loop` files are removed.
 
+### 3.1. Bigger on phones (Andrew's option 1D, from the live site on his iPhone)
+- Up to 767 px wide: the logo mark goes from 40 to 120 px and the SPRING wordmark to 3x, in a two-row header that scrolls away. Only the Free quote / Call / Text bar stays fixed.
+- Text inside cards and boxes goes from 16 to 19 px; card titles, the hero "How it works" card, stats and the menu button (64 px) are bigger to match.
+- No overlap and no sideways scroll at 320 px, and the bottom bar doesn't cover content. Desktop, tablet and the footer logo are unchanged.
+
 ### Checks
-- **Playwright: 1,093 passed, 0 failed** (`node tests/run.mjs`). Every page at 1280, 768, 390 and 320 px: zero console errors and no sideways scroll, menu opens and closes, and the quote panel opens from every visible button and from the phone menu. At 390 and 320: no body text under 16 px and no tap target under 44 px.
+- **Playwright: 1,097 passed, 0 failed** (`node tests/run.mjs`). Every page at 1280, 768, 390 and 320 px: zero console errors and no sideways scroll, menu opens and closes, and the quote panel opens from every visible button and from the phone menu. At 390 and 320: no body text under 16 px and no tap target under 44 px.
 - No "$", price, % off or "estimate" in any page's visible text, title, meta, Open Graph or JSON-LD, nor inside the quote panel; `site.json` holds no prices. The one FAQ question "How do I get a price?" answers: by a free quote by text.
 - Quote panel: validation, focus trap, Esc, honeypot, and success only on a 200 (Web3Forms and Formspree). A missing key, a 500 and a network error all fall back to the prefilled text with no "$".
-- Fonts, cream ground, the one script accent and the video length are checked by the tests too.
+- Fonts, cream ground, the one script accent, the video length and the 3.1 phone sizes are checked by the tests too.
 - **Lighthouse (mobile), every page:** Accessibility 100, Best Practices 100, SEO 100 (404 scores 63 on SEO because it is noindex on purpose). Performance 96 to 99, measured on a local server.
 
-### Screenshots (phone 390 px and desktop 1280 px)
-All in `docs/screenshots/`:
+### Phone screenshots (390 px at 3x, as on an iPhone)
+Each full width, full page. All in `docs/screenshots/`.
 
-| Page | Phone | Desktop |
-|---|---|---|
-| Home | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/index-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/index-1280.png?raw=true) |
-| Quote panel | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/quote-panel-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/quote-panel-1280.png?raw=true) |
-| About | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/about-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/about-1280.png?raw=true) |
-| Recurring cleaning | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-recurring-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-recurring-1280.png?raw=true) |
-| Deep cleaning | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-deep-cleaning-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-deep-cleaning-1280.png?raw=true) |
-| Move-in / move-out | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-move-in-move-out-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-move-in-move-out-1280.png?raw=true) |
-| Office cleaning | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-commercial-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-commercial-1280.png?raw=true) |
-| Service areas | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/service-areas-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/service-areas-1280.png?raw=true) |
-| FAQ | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/faq-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/faq-1280.png?raw=true) |
-| Privacy | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/privacy-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/privacy-1280.png?raw=true) |
-| Terms | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/terms-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/terms-1280.png?raw=true) |
-| 404 | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/404-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/404-1280.png?raw=true) |
+**Home**
+
+![Home on a phone](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/index-390.jpg?raw=true)
+
+**Quote panel**
+
+![Quote panel on a phone](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/quote-panel-390.jpg?raw=true)
+
+**About**
+
+![About on a phone](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/about-390.jpg?raw=true)
+
+**Recurring cleaning**
+
+![Recurring cleaning on a phone](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-recurring-390.jpg?raw=true)
+
+**Deep cleaning**
+
+![Deep cleaning on a phone](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-deep-cleaning-390.jpg?raw=true)
+
+**Move-in / move-out**
+
+![Move-in / move-out on a phone](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-move-in-move-out-390.jpg?raw=true)
+
+**Office cleaning**
+
+![Office cleaning on a phone](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-commercial-390.jpg?raw=true)
+
+**Service areas**
+
+![Service areas on a phone](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/service-areas-390.jpg?raw=true)
+
+**FAQ**
+
+![FAQ on a phone](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/faq-390.jpg?raw=true)
+
+**Privacy**
+
+![Privacy on a phone](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/privacy-390.jpg?raw=true)
+
+**Terms**
+
+![Terms on a phone](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/terms-390.jpg?raw=true)
+
+**404**
+
+![404 on a phone](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/404-390.jpg?raw=true)
+
+### Desktop screenshots (1280 px)
+
+<details><summary>Home</summary>
+
+![Home on desktop](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/index-1280.png?raw=true)
+
+</details>
+
+<details><summary>Quote panel</summary>
+
+![Quote panel on desktop](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/quote-panel-1280.png?raw=true)
+
+</details>
+
+<details><summary>About</summary>
+
+![About on desktop](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/about-1280.png?raw=true)
+
+</details>
+
+<details><summary>Recurring cleaning</summary>
+
+![Recurring cleaning on desktop](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-recurring-1280.png?raw=true)
+
+</details>
+
+<details><summary>Deep cleaning</summary>
+
+![Deep cleaning on desktop](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-deep-cleaning-1280.png?raw=true)
+
+</details>
+
+<details><summary>Move-in / move-out</summary>
+
+![Move-in / move-out on desktop](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-move-in-move-out-1280.png?raw=true)
+
+</details>
+
+<details><summary>Office cleaning</summary>
+
+![Office cleaning on desktop](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-commercial-1280.png?raw=true)
+
+</details>
+
+<details><summary>Service areas</summary>
+
+![Service areas on desktop](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/service-areas-1280.png?raw=true)
+
+</details>
+
+<details><summary>FAQ</summary>
+
+![FAQ on desktop](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/faq-1280.png?raw=true)
+
+</details>
+
+<details><summary>Privacy</summary>
+
+![Privacy on desktop](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/privacy-1280.png?raw=true)
+
+</details>
+
+<details><summary>Terms</summary>
+
+![Terms on desktop](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/terms-1280.png?raw=true)
+
+</details>
+
+<details><summary>404</summary>
+
+![404 on desktop](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/404-1280.png?raw=true)
+
+</details>
 
 ### Waiting on the owners
 1. **Photos:** the 14 shots in `PHOTO-SHOT-LIST.md`. Each photo section switches on once its file is added.

@@ -447,6 +447,15 @@ async function openFill(page) {
     ok(await page.locator(".mega-list a").first().isVisible(), "phone menu opens the services list");
     ok(await page.locator(".mega-foot").isHidden(), "phone menu skips the duplicate quote button");
     ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "no sideways scroll at 390");
+    await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+    const big = await page.evaluate(() => ({ mark: document.querySelector(".hdr .logo-mark").getBoundingClientRect().width,
+      word: parseFloat(getComputedStyle(document.querySelector(".hdr .logo-1")).fontSize), pos: getComputedStyle(document.querySelector(".hdr")).position,
+      card: parseFloat(getComputedStyle(document.querySelector(".why p")).fontSize), h3: parseFloat(getComputedStyle(document.querySelector(".why h3")).fontSize),
+      burger: document.querySelector(".burger").getBoundingClientRect().width, foot: document.querySelector(".ftr .logo-mark").getBoundingClientRect().width }));
+    ok(big.mark >= 120 && big.word >= 55, "3.1: phone logo and SPRING wordmark at 3x: " + JSON.stringify(big));
+    ok(big.pos !== "sticky" && big.pos !== "fixed", "3.1: phone header scrolls away");
+    ok(big.card >= 19 && big.h3 > big.card * 1.4 && big.burger >= 64, "3.1: card text 19px, titles and menu button larger");
+    ok(big.foot === 40, "3.1: footer logo unchanged");
     ok(errors.length === 0, "phone: no console errors " + errors.join(" | "));
     await ctx.close();
   }
@@ -463,20 +472,21 @@ async function openFill(page) {
     fs.mkdirSync(path.join(ROOT, "docs/screenshots"), { recursive: true });
     for (const w of [390, 1280]) {
       for (const p of PAGES) {
-        const { ctx, page } = await newPage(browser, w, { reduce: true, ctx: { deviceScaleFactor: 1 } });
+        const { ctx, page } = await newPage(browser, w, { reduce: true, ctx: { deviceScaleFactor: w < 500 ? 3 : 1 } });
         await load(page, p);
         await page.addStyleTag({ content: ".mbar{position:static} body{padding-bottom:0}" });
         await page.waitForTimeout(400);
-        const name = p.replace(/\//g, "-").replace(".html", "") + `-${w}.png`;
-        await page.screenshot({ path: path.join(ROOT, "docs/screenshots", name), fullPage: true });
+        // phones at true phone sharpness (3x), saved as JPEG to keep the repo light
+        const phone = w < 500, name = p.replace(/\//g, "-").replace(".html", "") + `-${w}.${phone ? "jpg" : "png"}`;
+        await page.screenshot({ path: path.join(ROOT, "docs/screenshots", name), fullPage: true, ...(phone ? { type: "jpeg", quality: 80 } : {}) });
         await ctx.close();
       }
       // the quote panel itself
-      const { ctx, page } = await newPage(browser, w, { reduce: true });
+      const { ctx, page } = await newPage(browser, w, { reduce: true, ctx: { deviceScaleFactor: w < 500 ? 3 : 1 } });
       await load(page, "index.html");
       await page.locator(w < 1021 ? ".mbar [data-open-quote]" : ".hdr-cta").click();
       await page.waitForTimeout(300);
-      await page.screenshot({ path: path.join(ROOT, "docs/screenshots", `quote-panel-${w}.png`) });
+      await page.screenshot({ path: path.join(ROOT, "docs/screenshots", `quote-panel-${w}.${w < 500 ? "jpg" : "png"}`), ...(w < 500 ? { type: "jpeg", quality: 80 } : {}) });
       await ctx.close();
     }
   }

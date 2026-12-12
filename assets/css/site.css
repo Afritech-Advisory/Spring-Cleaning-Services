@@ -627,3 +627,32 @@ h1, h2, h3, .h3, .hero-card-h, .pull p { font-variant-numeric: lining-nums; }
 /* 16px minimum for every word a visitor reads */
 .chips li, .kinds li, .cities li { font-size: 1rem; }
 .film-play, .film-play .pill { font-size: 1rem; }
+
+/* ---------- revision 3.1: bigger brand and card text on phones (Andrew, 12 Dec 2026, option 1D) ---------- */
+/* The logo mark and the SPRING wordmark at 3x, in a two-row header that scrolls away.
+   Only the Free quote / Call / Text bar stays fixed. Card text 19px, card titles larger to match. */
+@media (max-width: 767px) {
+  .hdr { position: relative; }
+  .hdr-in { display: block; position: relative; padding-top: 18px; padding-bottom: 20px; min-height: 0; }
+  .hdr .logo { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin: 0; }
+  .hdr .logo .logo-mark, .hdr .logo > svg { width: 120px !important; height: 120px !important; }
+  .hdr .logo-1 { font-size: 3.45rem; letter-spacing: .12em; }
+  .hdr .logo-2 { font-size: 2.35rem; line-height: 1.1; margin-top: 8px; letter-spacing: 0; }
+  .burger { position: absolute; top: 18px; right: var(--gutter); width: 64px; height: 64px; border-radius: 18px; }
+  .burger .ic { width: 34px; height: 34px; }
+  .nav { padding-top: 104px; }
+
+  /* text inside boxes and cards */
+  .why p, .ticks li, .steps li p, .plan-note, .faq-a, .faq-a p, .note-card p, .note-card li,
+  .hero-steps li, .owners-copy p, .pollen-list li, .ask-review p, .stats span, .hero-card-fine,
+  .card-body p, .opt span, .est-intro { font-size: 1.1875rem; line-height: 1.55; }
+  .faq-item button { font-size: 1.1875rem; }
+  .why h3, .svc-card h3, .plan h3, .steps li h3, .note-card h3, .ask-review h3 { font-size: 1.95rem; }
+  .hero-card-h { font-size: 2.1rem; }
+  .stats strong { font-size: 3rem; }
+}
+@media (max-width: 359px) {
+  .hdr .logo .logo-mark, .hdr .logo > svg { width: 120px !important; height: 120px !important; }
+  .hdr .logo-1 { font-size: 3.45rem; letter-spacing: .06em; }
+  .hdr .logo-2 { font-size: 2.2rem; }
+}
