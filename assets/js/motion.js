@@ -1,8 +1,8 @@
 /* Spring Cleaning Services: motion layer. Every value comes from MOTION.md.
    - House motion: staggered entrances, numbers that count to their real value.
-   - Effect 01 (Button -> panel): the pressed button's shell grows into the estimate panel.
+   - Effect 01 (Button -> panel): the pressed button's shell grows into the free-quote panel.
    - Effect 07 (Spring stack): the plan cards fan out of a stack on springs.
-   - Effect 09 (Masked type): the hero headline fills inside its letters (CSS, see site.css).
+   - Section titles rise through a mask; the hero lines rise in (CSS, see site.css).
    With prefers-reduced-motion everything shows in its final state at once. */
 (function () {
   "use strict";
@@ -163,8 +163,7 @@
     });
     stagger();
     // real numbers count up the first time they are seen
-    onView($$("[data-count], [data-plan], .card-price [data-from], .from-big [data-from]"), function (el) {
-      if (el._target != null) return; // already counting to a live value (e.g. a plan tab)
+    onView($$("[data-count]"), function (el) {
       var p = parse(el.textContent); if (!p) return;
       countTo(el, p.n, 0.9, 0);
     });
