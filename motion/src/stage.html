@@ -4,30 +4,31 @@
 /*FONTS*/
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#10233a}
-#stage{position:relative;overflow:hidden;font-family:Inter,sans-serif;color:#15263a;background:linear-gradient(180deg,#f1f6fb 0%,#ffffff 58%,#e3edf6 100%)}
+#stage{position:relative;overflow:hidden;font-family:Montserrat,sans-serif;color:#15263a;background:radial-gradient(110% 80% at 88% 8%,#f3e6cc 0%,rgba(243,230,204,0) 60%),radial-gradient(90% 70% at 0% 100%,#e9eef3 0%,rgba(233,238,243,0) 60%),#faf5ec}
 .layer{position:absolute;inset:0;opacity:0}
 .brand{position:absolute;display:flex;align-items:center;gap:16px}
 .brand svg{width:64px;height:64px}
 .b1{font:800 34px/1 Montserrat;letter-spacing:.14em;color:#24507a}
 .b2{font:700 22px/1.2 Montserrat;color:#15263a;margin-top:5px}
-.card{position:absolute;overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 40px 80px -30px rgba(16,35,58,.45),0 0 0 1px rgba(16,35,58,.06)}
+.card{position:absolute;overflow:hidden;border-radius:26px;background:#faf5ec;box-shadow:0 40px 80px -30px rgba(16,35,58,.45),0 0 0 1px rgba(16,35,58,.06)}
 .card img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.title{position:absolute;font:800 104px/1.05 Montserrat;color:#15263a;letter-spacing:-.01em}
+.title{position:absolute;font:600 118px/1.04 "Cormorant Garamond";color:#15263a;letter-spacing:-.005em;font-variant-numeric:lining-nums}
 .title .ln{display:block;overflow:hidden;padding-bottom:.06em}
 .title .ln span{display:block}
 .title em{font-style:normal;color:#2f5f8a}
 .lbl{font:700 26px/1 Montserrat;letter-spacing:.08em;text-transform:uppercase;color:#2f5f8a}
-#cap{position:absolute;left:50%;transform:translateX(-50%);background:#fff;border-radius:22px;box-shadow:0 18px 40px -18px rgba(16,35,58,.45);font:600 42px/1.3 Inter;color:#15263a;text-align:center;padding:20px 34px}
+#cap{position:absolute;left:50%;transform:translateX(-50%);background:#fff;border-radius:22px;box-shadow:0 18px 40px -18px rgba(16,35,58,.45);font:600 40px/1.3 Montserrat;color:#15263a;text-align:center;padding:20px 34px;border:1px solid rgba(227,213,191,.9)}
 #cap .w{opacity:.28}
 #cap .w.on{opacity:1}
 #cap .w.now{color:#2f5f8a}
-.pricecard{position:absolute;background:#fff;border-radius:24px;box-shadow:0 40px 80px -30px rgba(16,35,58,.5);padding:40px 48px}
-.pc-l{font:600 30px/1.3 Inter;color:#4b5d70}
-.pc-n{white-space:nowrap;font:800 200px/1 Montserrat;color:#15263a;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:10px 0 6px}
-.pc-n small{font:600 34px Inter;color:#4b5d70;letter-spacing:0;margin-left:10px}
-.pc-s{display:inline-block;background:#e7f4ec;color:#1d6b3a;font:700 28px/1 Inter;padding:14px 20px;border-radius:999px}
-.pc-x{position:absolute;top:-18px;left:40px;background:#f2c94c;color:#10233a;font:700 22px/1 Montserrat;letter-spacing:.06em;text-transform:uppercase;padding:10px 16px;border-radius:999px}
-.ticks{position:absolute;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.quotecard{position:absolute;background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.9);border-radius:30px;box-shadow:0 40px 80px -30px rgba(16,35,58,.5);padding:44px 48px}
+.qc-h{font:600 64px/1.05 "Cormorant Garamond";color:#15263a;margin:0 0 26px}
+.qc-row{display:flex;align-items:center;gap:20px;font:600 32px/1.25 Montserrat;color:#15263a;margin-top:20px}
+.qc-row b{flex:none;display:inline-flex;width:52px;height:52px;border-radius:50%;background:#f2c94c;color:#10233a;align-items:center;justify-content:center;font:700 26px/1 Montserrat}
+.qc-x{position:absolute;top:-20px;left:44px;background:#2f5f8a;color:#fff;font:700 22px/1 Montserrat;letter-spacing:.06em;text-transform:uppercase;padding:12px 18px;border-radius:999px}
+.pc-l{font:500 30px/1.3 Montserrat;color:#4b5d70}
+#c5::after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;height:32%;background:linear-gradient(180deg,rgba(250,245,236,0) 0%,rgba(250,245,236,.94) 55%,#faf5ec 100%)}
+.ticks{z-index:3;position:absolute;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
 .tick{display:flex;align-items:center;gap:12px;background:#10233a;color:#fff;font:700 30px/1 Montserrat;padding:18px 26px;border-radius:999px;box-shadow:0 18px 40px -18px rgba(16,35,58,.6)}
 .tick b{display:inline-flex;width:34px;height:34px;border-radius:50%;background:#f2c94c;color:#10233a;align-items:center;justify-content:center;font-size:22px}
 .phone{position:absolute;border-radius:58px;background:#10233a;padding:16px;box-shadow:0 50px 90px -30px rgba(16,35,58,.55)}
@@ -47,14 +48,14 @@ html,body{background:#10233a}
   </div>
   <!-- screens -->
   <div class="layer" id="s2"><div class="card" id="c2"><img id="i2" src="data:image/webp;base64,{{HERO}}" width="2880" height="1800" alt=""></div></div>
-  <div class="layer" id="s3"><div class="card" id="c3"><img id="i3" src="data:image/webp;base64,{{ESTIMATE}}" width="2880" height="1800" alt=""></div>
-    <div class="pricecard" id="pc"><span class="pc-x">Example price</span><p class="pc-l">Every 2 weeks · 3 bed / 2 bath</p><p class="pc-n"><span id="pcn">$0</span><small>a visit</small></p><span class="pc-s" id="pcs">You save $35 a visit</span></div>
+  <div class="layer" id="s3"><div class="card" id="c3"><img id="i3" src="data:image/webp;base64,{{QUOTE}}" width="2880" height="1800" alt=""></div>
+    <div class="quotecard" id="pc"><span class="qc-x">Free · No obligation</span><p class="qc-h">Your free quote</p><p class="qc-row"><b>1</b>Tell us about your home</p><p class="qc-row"><b>2</b>Cassius or Jarlene read it</p><p class="qc-row"><b>3</b>Your quote arrives by text</p></div>
   </div>
   <div class="layer" id="s5"><div class="card" id="c5"><img id="i5" src="data:image/webp;base64,{{WHY}}" width="2880" height="1800" alt=""></div>
     <div class="ticks" id="tk"><span class="tick"><b>✓</b>Insured</span><span class="tick"><b>✓</b>Background-checked team</span><span class="tick"><b>✓</b>No contracts</span><span class="tick"><b>✓</b>Free re-clean</span></div>
   </div>
   <div class="layer" id="s6">
-    <h2 class="title" id="s6t"><span class="ln"><span>Get your estimate.</span></span><span class="ln"><span>Then <em>text</em> the owners.</span></span></h2>
+    <h2 class="title" id="s6t"><span class="ln"><span>Ask for your free quote.</span></span><span class="ln"><span>It goes to the owners by <em>text</em>.</span></span></h2>
     <p class="pc-l" id="s6l">Cassius &amp; Jarlene answer their own texts.</p>
     <div class="phone" id="ph"><div class="scr"><img id="i6" src="data:image/webp;base64,{{PHONE}}" alt=""><div class="ring" id="ring"></div></div></div>
   </div>
@@ -63,7 +64,7 @@ html,body{background:#10233a}
     <div class="brand" id="s7b" style="transform-origin:0 50%">{{LOGO}}<div><div class="b1">SPRING</div><div class="b2">Cleaning Services</div></div></div>
     <h2 class="title" id="s7t" style="text-align:center"><span class="ln"><span>A cleaner home, with the owners</span></span><span class="ln"><span>just a text away.</span></span></h2>
     <div id="s7c" style="position:absolute;display:flex;flex-direction:column;align-items:center;gap:26px">
-      <span class="btn">Get my estimate in 60 seconds</span>
+      <span class="btn">Get a free quote</span>
       <span class="pc-l" style="font-size:40px">Call or text <b style="color:#15263a">678-334-9143</b></span>
       <span class="pc-l" style="font-size:32px">Serving metro Atlanta</span>
     </div>
@@ -76,12 +77,12 @@ html,body{background:#10233a}
 (function(){
 var Q=new URLSearchParams(location.search), FMT=Q.get('fmt')==='reel'?'reel':'wide';
 var W=FMT==='reel'?1080:1920, H=FMT==='reel'?1920:1080, R=FMT==='reel';
-var LOOP=Q.get('loop'); // "price" or "trust": an 8 s loop built from one scene
+var LOOP=Q.get('loop'); // "quote" or "trust": an 8 s loop built from one scene
 var stage=document.getElementById('stage'); stage.style.width=W+'px'; stage.style.height=H+'px';
 var $=function(i){return document.getElementById(i)};
 var VO={{VO}}; // [[start, duration, text], ...]
 var TOTAL={{TOTAL}};
-var S={s1:[0,4],s2:[4,10.6],s3:[10.6,24],s5:[24,32],s6:[32,37.8],s7:[37.8,TOTAL]};
+var S={s1:[0,4],s2:[4,10.6],s3:[10.6,16.4],s5:[16.4,24.6],s6:[24.6,30.4],s7:[30.4,TOTAL]};
 function cl(x,a,b){return Math.max(a,Math.min(b,x))}
 function eo(p){p=cl(p,0,1);return 1-Math.pow(1-p,3)}          // ease-out cubic, entrances
 function eio(p){p=cl(p,0,1);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2} // ease-in-out cubic, camera
@@ -111,7 +112,7 @@ ph.style.left=(R?(W-phW)/2:W-M-phW-60)+'px';
 var ring=$('ring');
 var s7b=$('s7b'); var t7=$('s7t'); if(R){t7.innerHTML='<span class="ln"><span>A cleaner home,</span></span><span class="ln"><span>with the owners</span></span><span class="ln"><span>just a text away.</span></span>';} t7.style.left='0'; t7.style.width=W+'px'; t7.style.fontSize=(R?76:80)+'px';
 var s7c=$('s7c'); s7c.style.left='0'; s7c.style.width=W+'px';
-var pc=$('pc'); if(R){pc.style.left=M+'px';pc.style.right=M+'px';pc.style.top='1080px'}else{pc.style.left=(W-M-800)+'px';pc.style.width='780px';pc.style.top='280px'}
+var pc=$('pc'); if(R){pc.style.left=M+'px';pc.style.right=M+'px';pc.style.top='1000px'}else{pc.style.left=(M+60)+'px';pc.style.width='740px';pc.style.top='250px'}
 var tk=$('tk'); tk.style.left=M+'px'; tk.style.right=M+'px'; tk.style.top=(R?card.y+card.h-260:card.y+card.h-110)+'px';
 // captions, word by word
 var words=VO.map(function(v){var ws=v[2].split(' '),tot=v[2].length,acc=0;return ws.map(function(w){var s=v[0]+(acc/tot)*v[1]*0.96;acc+=w.length+1;return [w,s]})});
@@ -126,9 +127,6 @@ function caption(t){
 function lines(el,t,start,stagger){
   el.querySelectorAll('.ln > span').forEach(function(s,i){ var p=eo((t-start-i*stagger)/.7); s.style.transform='translateY('+((1-p)*105).toFixed(2)+'%)'; });
 }
-function price(t){ // count 0 -> 200 over 0.9 s, stop exactly
-  var p=eo((t)/.9); $('pcn').textContent='$'+Math.round(200*p);
-}
 function draw(t){
   // S1 hook
   var o1=fade(t,-1,S.s1[1],.4); $('s1').style.opacity=o1;
@@ -138,19 +136,16 @@ function draw(t){
   var p2=(t-S.s2[0])/(S.s2[1]-S.s2[0]); $('s2').style.opacity=fade(t,S.s2[0],S.s2[1]);
   cam($('i2'),card,lerp(1,1.22,eio(p2)),lerp(.5,.3,eio(p2)),lerp(.5,.42,eio(p2)));
   $('c2').style.transform='translateY('+((1-eo((t-S.s2[0])/.7))*60).toFixed(1)+'px)';
-  // S3/S4 estimate: down the panel to the price, then the price card
-  var a=S.s3[0], p3=(t-a)/5.8, p4=(t-16.4)/2.0;
+  // S3 quote panel: from the whole page into the panel, then the three steps
+  var a=S.s3[0], p3=(t-a)/(S.s3[1]-a);
   $('s3').style.opacity=fade(t,a,S.s3[1]);
-  var z=lerp(1.35,1.55,eio(p3)), fy=lerp(.28,.62,eio(p3)), fx=.73;
-  if(t>16.4){ z=lerp(1.55,2.3,eio(p4)); fy=lerp(.62,.8,eio(p4)); fx=lerp(.73,.79,eio(p4)); }
-  if(R){ fx=lerp(.73,.79,eio(p4)); }
-  cam($('i3'),card,z,fx,fy);
-  var pin=eo((t-17.4)/.6); pc.style.opacity=pin; pc.style.transform='translateY('+((1-pin)*60).toFixed(1)+'px)';
-  price(cl(t-17.6,0,9)); $('pcs').style.opacity=eo((t-18.6)/.4);
+  cam($('i3'),card,R?lerp(2.2,2.5,eio(p3)):lerp(1.0,1.35,eio(p3)),R?.8:lerp(.5,.78,eio(p3)),lerp(.2,.42,eio(p3)));
+  var pin=eo((t-a-1.4)/.6); pc.style.opacity=pin; pc.style.transform='translateY('+((1-pin)*60).toFixed(1)+'px)';
+  pc.querySelectorAll('.qc-row').forEach(function(e,i){var q=eo((t-a-1.9-i*.55)/.5);e.style.opacity=q;e.style.transform='translateX('+((1-q)*-24).toFixed(1)+'px)'});
   // S5 trust: pan across the reasons, then the four facts
   var p5=(t-S.s5[0])/(S.s5[1]-S.s5[0]); $('s5').style.opacity=fade(t,S.s5[0],S.s5[1]);
-  cam($('i5'),card,R?1.6:1.04,lerp(R?.3:.45,R?.7:.55,eio(p5)),.55);
-  tk.querySelectorAll('.tick').forEach(function(e,i){var q=eo((t-25.2-i*.55)/.6);e.style.opacity=q;e.style.transform='translateY('+((1-q)*30).toFixed(1)+'px)'});
+  cam($('i5'),card,R?1.6:1.28,lerp(R?.3:.45,R?.7:.55,eio(p5)),R?.5:.5);
+  tk.querySelectorAll('.tick').forEach(function(e,i){var q=eo((t-S.s5[0]-.9-i*.55)/.6);e.style.opacity=q;e.style.transform='translateY('+((1-q)*30).toFixed(1)+'px)'});
   // S6 phone + text
   $('s6').style.opacity=fade(t,S.s6[0],S.s6[1]);
   lines(t6,t,S.s6[0]+.15,.3); l6.style.opacity=eo((t-S.s6[0]-.9)/.6);
@@ -170,7 +165,7 @@ function draw(t){
 // 8 s loops built from a scene: move 0-2.2, hold to 6.6, return by 8
 function loopTime(t){
   t=((t%8)+8)%8;
-  var map=LOOP==='price'?[16.4,19.6]:[24.6,27.4]; // scene moment at start and at the end of the move
+  var map=LOOP==='quote'?[10.8,13.9]:[S.s5[0]+.6,S.s5[0]+3.4]; // scene moment at start and at the end of the move
   if(t<=2.2) return lerp(map[0],map[1],t/2.2);
   if(t<=6.6) return map[1];
   return lerp(map[1],map[0],eio((t-6.6)/1.4));

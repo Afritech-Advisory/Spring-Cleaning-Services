@@ -1,108 +1,71 @@
-## Spring Cleaning Services: multi-page static site
+## Spring Cleaning Services, revision 3: no rates, free-quote form, new look
 
-Rebuilds the Spring Cleaning Services (Atlanta) site as 11 static pages. The content, prices, estimate logic and owners' story come from the v2 site. The page structure follows the reference site's layout only: none of its words, images, colours or badges are used.
+Cassius and Jarlene were not happy with the rates on the site. This revision takes every price off, turns the estimate tool into a free-quote request, removes every stock photo, and moves the site to a warm cream look with serif headlines, glassy cards and round photo frames. For Andrew to check first; nothing goes to the owners from this PR.
 
 **Who it's for:** busy Atlanta families and small offices.
-**What they get:** a price they can see before they book, from two owners who answer their own texts.
+**What they get:** a free quote by text from the two owners, who answer their own texts.
 **Why believe it:** 10+ years, insured, background-checked team, no contracts, free re-clean.
-**One action:** get your estimate, then send it to the owners.
+**One action:** get a free quote.
 
-### What's in it
-- Pages: home, About (Meet Cassius & Jarlene), 4 service pages, Service Areas, FAQ, Privacy, Terms, 404.
-- The homepage follows the 15-section order in the brief, with a top bar, sticky header, phone hamburger menu and a fixed Estimate / Call / Text bar on phones.
-- **Estimate panel** (`#estimate`): one slide-in panel behind every "Get my estimate" button, in 3 steps (Your home, Your details, Send). The live price stays visible on every step. It has a focus trap, closes with Esc and fills the screen on phones.
-- **Sending:** posts to Web3Forms (or Formspree) when a key is set in `data/site.json`. Success shows only on a 200 response. On a failure, a honeypot hit, or no key set, the panel offers "Tap to send by text" (a prefilled SMS) plus a Copy button. It never claims a request was sent when it wasn't.
-- **One data file:** `data/site.json` holds prices, services, areas, FAQs, hours, email, social and review links, the form key, and the owners' photo and quote. Anything left empty stays hidden.
-- Search: a unique title and description on every page, Open Graph tags, HouseCleaning JSON-LD built from site.json, plus `sitemap.xml` and `robots.txt`.
-- Analytics hooks only (`data-event`: estimate_start, estimate_complete, call_click, text_click, form_sent). No third-party tracking.
+### Live preview
+- Branch preview (served straight from this branch, not checked from the build machine): https://raw.githack.com/Afritech-Advisory/Spring-Cleaning-Services/claude/youthful-pascal-hord7l/index.html
+- The real site, https://afritech-advisory.github.io/Spring-Cleaning-Services/, updates when this is merged.
+
+### 1. No rates
+- Removed: the hero estimate card, the "From $" lines on service cards and the services menu, plan prices and % savings (the three plans stay, with "Most popular" on every 2 weeks), "priced in the open" and "Prices in the open", estimate wording in the FAQs and the closing strip, `pricing` in `data/site.json`, and `priceRange` from the JSON-LD. Titles, meta and Open Graph carry no price; the Open Graph image is redrawn without "Estimate in 60 seconds".
+- The estimate panel is now **"Your free quote"** (`#quote`): the same home questions (ZIP, type of clean, bedrooms, bathrooms, size, how often, first clean, extras), then contact details, then a review and **"Send my quote request"**. No number at any step. Every opener reads "Get a free quote".
+- Sending is unchanged: Web3Forms or Formspree when a key is set. "Sent" shows only on a 200; otherwise it offers a prefilled text to 678-334-9143 plus Copy.
+- The old calculator (`assets/js/estimate.js`) and the photo guide page are gone.
+
+### 2. Photos
+- Every stock example photo is removed (`assets/examples/`).
+- Photo sections read from `assets/owners/` and `assets/work/` and stay hidden, with a clean layout, until files are there: the owners' arch frame, the service-card photos and the photo strip. Without a photo the owners block becomes one centered glass card.
+- **`PHOTO-SHOT-LIST.md`**: 14 phone shots for the owners (before and after kitchen, bathroom and living room, an office, the two of them on a job, supplies or van, close details), with tips on daylight, landscape, and no client faces or house numbers.
+
+### 3 and 4. Fonts, colours and shapes
+- Headlines in **Cormorant Garamond**; body and buttons in **Montserrat** (Inter dropped). One handwritten accent, **"just a text away."** in Dancing Script, in the home hero only.
+- Spring's steel blue #2f5f8a and pollen gold #f2c94c on warm cream #faf5ec, glassy floating cards, arch-shaped photo frames, 26 px corners and generous spacing. Gold is used only as a fill, never as text on cream. All text passes WCAG AA.
+- ellsnells.com could not be opened from the build machine (the network blocks it), so the look follows the brief's description of it. None of its words, photos or logo are used.
+- `MOTION.md` and `brand.md` are updated to the new look and the no-price rule.
+
+### Video and Reel, re-cut
+- 34.5 s (was 41.5 s). The price sentence and the example-price scene are cut. Lines 3 and 5 said "estimate", so they are re-voiced with the same Thalita voice and settings: "Tell us about your home, and Cassius and Jarlene text you a free quote." and "Ask for your free quote, and it goes straight to Cassius and Jarlene by text." Lines 1, 2 and the trust line are the original recordings. Same Mixkit track, -16.7 LUFS.
+- New captures of the new site; the price card is replaced by a three-step quote card; the end card reads "Get a free quote", "Call or text 678-334-9143", "Serving metro Atlanta". Captions and the on-page transcript are updated. Spring's own end card, no Afritech branding.
+- Social pack: the Reel, plus two 8 s loops (`loop-quote` replaces `loop-price`, which showed $200; `loop-trust` redone). The old `estimate-loop` files are removed.
 
 ### Checks
-- **Playwright: 928 passed, 0 failed** (`tests/run.mjs`). Every page at 1280, 768, 390 and 320px shows zero console errors and no horizontal overflow. The mobile menu opens and closes, and every visible estimate button opens the panel.
-- Estimate: 3 bed / 2 bath / every 2 weeks = **$200**, first clean = **$280**. The "from" prices of $120, $225 and $265 match the tool. The plans show weekly $190, every 2 weeks $200 and monthly $210.
-- Validation: every required field shows its own message when missing. The honeypot blocks the request (0 calls to the form service). A 500 response, a network error and a missing key all fall back to SMS. A 200 from Web3Forms or Formspree shows success.
-- **Lighthouse (mobile):** Accessibility 100 and Best Practices 100 on every page. SEO 100 on every page except 404, which scores 63 because it is noindex by design. **Performance 98–99** (measured on a local server).
-- Banned-word search (the six terms listed in the brief): **0 matches** in any site file.
+- **Playwright: 1,093 passed, 0 failed** (`node tests/run.mjs`). Every page at 1280, 768, 390 and 320 px: zero console errors and no sideways scroll, menu opens and closes, and the quote panel opens from every visible button and from the phone menu. At 390 and 320: no body text under 16 px and no tap target under 44 px.
+- No "$", price, % off or "estimate" in any page's visible text, title, meta, Open Graph or JSON-LD, nor inside the quote panel; `site.json` holds no prices. The one FAQ question "How do I get a price?" answers: by a free quote by text.
+- Quote panel: validation, focus trap, Esc, honeypot, and success only on a 200 (Web3Forms and Formspree). A missing key, a 500 and a network error all fall back to the prefilled text with no "$".
+- Fonts, cream ground, the one script accent and the video length are checked by the tests too.
+- **Lighthouse (mobile), every page:** Accessibility 100, Best Practices 100, SEO 100 (404 scores 63 on SEO because it is noindex on purpose). Performance 96 to 99, measured on a local server.
 
-### Motion (Afritech motion system, Spring's own look)
-- `brand.md` and `MOTION.md` were written with the brand-intake method in Spring's colours (steel blue, pollen gold), with Montserrat and Inter. `CLAUDE.md` now carries the read-first rule. The owners' feeling words and reference frames are marked ASK ME.
-- **House motion:** entrances rise 24 px over 0.7 s with ease-out cubic, cards stagger by 0.1 s, and real numbers (10+, 2, plan and "from" prices) count up and stop exactly on their value.
-- **Effect 09, masked type:** the hero headline fills inside its letters, with a gold edge marker. The lead line then rises through a mask, and the owners' picture pushes in 5%.
-- **Effect 01, button to panel:** the "Get my estimate" button you press grows into the estimate panel, then shrinks back into it when the panel closes. The live price counts to each new value.
-- **Effect 07, spring stack:** the three plan cards fan out of a stack on springs. "Every 2 weeks" is the least damped and settles last, over a dashed ghost of its resting place.
-- **8-second loop for the owners' socials:** `motion/estimate-loop.html` (one clock, `window.seek()`, `?render`), exported to `estimate-loop.mp4` (1080×1350, 30 fps, 240 frames) and `estimate-loop.gif` (loops forever). Frame 0 and frame 8 are pixel-identical.
-- With prefers-reduced-motion, everything shows in its final state at once (tested).
-- Lighthouse after motion: Performance 98–99, Accessibility, Best Practices and SEO 100, CLS 0.001.
+### Screenshots (phone 390 px and desktop 1280 px)
+All in `docs/screenshots/`:
 
-<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/motion/estimate-loop.gif?raw=true" width="300">
+| Page | Phone | Desktop |
+|---|---|---|
+| Home | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/index-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/index-1280.png?raw=true) |
+| Quote panel | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/quote-panel-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/quote-panel-1280.png?raw=true) |
+| About | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/about-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/about-1280.png?raw=true) |
+| Recurring cleaning | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-recurring-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-recurring-1280.png?raw=true) |
+| Deep cleaning | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-deep-cleaning-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-deep-cleaning-1280.png?raw=true) |
+| Move-in / move-out | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-move-in-move-out-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-move-in-move-out-1280.png?raw=true) |
+| Office cleaning | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-commercial-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-commercial-1280.png?raw=true) |
+| Service areas | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/service-areas-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/service-areas-1280.png?raw=true) |
+| FAQ | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/faq-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/faq-1280.png?raw=true) |
+| Privacy | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/privacy-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/privacy-1280.png?raw=true) |
+| Terms | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/terms-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/terms-1280.png?raw=true) |
+| 404 | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/404-390.png?raw=true) | ![](https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/404-1280.png?raw=true) |
 
-### Waiting for the owners (all in `data/site.json`; nothing below shows on the live page until it's set)
-- [ ] **Real prices.** Confirm base 95, +30 per bedroom, +25 per bathroom, the multipliers, discounts and extras.
-- [ ] **Estimate rules to confirm.** Extras are added after the frequency discount (they are not discounted), and the first clean is core × 1.2 + extras with no frequency discount. These reproduce $200 and $280, but the v2 script wasn't available to check against.
-- [ ] **Confirmed ZIPs and cities.** The checker currently accepts 300xx–303xx, and the city list stays hidden while empty.
-- [ ] **Clinics and churches.** They're listed under "For businesses" per the brief, but v2 only names offices, shops and studios. Please confirm.
-- [ ] **Hours**
-- [ ] **Email**
-- [ ] **Social links**
-- [ ] **Google review links.** The profile link turns on "What our clients say", and the write-review link becomes the review button's destination. Until then the button opens a text to the owners asking for the link.
-- [ ] **Work photos** for the photo strip (WebP, 640×480, placed in `assets/work/`)
-- [ ] **Service photos** (four cards). They show icons until then.
-- [ ] **New team photo** of Cassius & Jarlene (WebP, 960×1200). A branded illustration stands in until then.
-- [ ] **The owners' own quote**
-- [ ] **Form endpoint key** (Web3Forms access key)
-- [ ] **The nine FAQ wordings from v2.** The nine shown are drafted only from facts stated on v2, and need swapping for the exact v2 questions.
-- [ ] **Motion:** 3 to 5 reference frames of motion they like, and their "feeling" words (MOTION.md ASK ME).
-- [ ] **Final domain.** Then update `site.siteUrl` and `site.basePath` and run `python3 tools/build.py`.
+### Waiting on the owners
+1. **Photos:** the 14 shots in `PHOTO-SHOT-LIST.md`. Each photo section switches on once its file is added.
+2. **Form key:** a Web3Forms access key (or Formspree form ID) so quote requests arrive by email; until then they go by prefilled text.
+3. **Email address** for the footer and for the form to deliver to.
+4. **Google review links:** the profile link and the "write a review" link.
+5. **Hours**, to show in the top bar and footer.
+6. **Cities** they want listed on the service areas page.
+7. **FAQ wording:** a read-through of the new "How do I get a price?" and "Why does a first clean take longer?" answers.
+8. **Their own voices** for the video, if they would like to record it.
 
-### Screenshots (390px and 1280px)
-**index**
-
-<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/index-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/index-1280.png?raw=true" width="520">
-
-**about**
-
-<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/about-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/about-1280.png?raw=true" width="520">
-
-**services-recurring**
-
-<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-recurring-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-recurring-1280.png?raw=true" width="520">
-
-**services-deep-cleaning**
-
-<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-deep-cleaning-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-deep-cleaning-1280.png?raw=true" width="520">
-
-**services-move-in-move-out**
-
-<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-move-in-move-out-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-move-in-move-out-1280.png?raw=true" width="520">
-
-**services-commercial**
-
-<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-commercial-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/services-commercial-1280.png?raw=true" width="520">
-
-**service-areas**
-
-<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/service-areas-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/service-areas-1280.png?raw=true" width="520">
-
-**faq**
-
-<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/faq-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/faq-1280.png?raw=true" width="520">
-
-**privacy**
-
-<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/privacy-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/privacy-1280.png?raw=true" width="520">
-
-**terms**
-
-<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/terms-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/terms-1280.png?raw=true" width="520">
-
-**404**
-
-<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/404-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/404-1280.png?raw=true" width="520">
-
-**estimate-panel**
-
-<img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/estimate-panel-390.png?raw=true" width="260"> <img src="https://github.com/Afritech-Advisory/Spring-Cleaning-Services/blob/claude/youthful-pascal-hord7l/docs/screenshots/estimate-panel-1280.png?raw=true" width="520">
-
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-https://claude.ai/code/session_012b8CcaCLzJq9XdnURLVbdu
+Not merged: Andrew merges.

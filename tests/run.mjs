@@ -13,7 +13,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const SHOTS = process.argv.includes("--shots");
 const PAGES = ["index.html", "about.html", "services/recurring.html", "services/deep-cleaning.html",
   "services/move-in-move-out.html", "services/commercial.html", "service-areas.html", "faq.html",
-  "privacy.html", "terms.html", "photo-guide.html", "404.html"];
+  "privacy.html", "terms.html", "404.html"];
 const WIDTHS = [1280, 768, 390, 320];
 
 let pass = 0, fail = 0;
@@ -68,7 +68,7 @@ async function openFill(page) {
     for (const w of BANNED) ok(!t.includes(w.toLowerCase()), `"${w}" found in ${path.relative(ROOT, f)}`);
   }
 
-  console.log("2. Every page at every width: console errors, overflow, menu, estimate buttons");
+  console.log("2. Every page at every width: console errors, overflow, menu, quote buttons");
   for (const w of WIDTHS) {
     for (const p of PAGES) {
       const { ctx, page, errors } = await newPage(browser, w);
@@ -87,78 +87,81 @@ async function openFill(page) {
         ok((await burger.getAttribute("aria-expanded")) === "false" && !(await page.locator("#site-nav.open").count()), `${p} @${w}: menu closes`);
       }
 
-      // every visible estimate button opens the panel
-      const n = await page.locator("[data-open-estimate]").count();
+      // every visible quote button opens the panel
+      const n = await page.locator("[data-open-quote]").count();
       let tried = 0;
       for (let i = 0; i < n; i++) {
-        const b = page.locator("[data-open-estimate]").nth(i);
+        const b = page.locator("[data-open-quote]").nth(i);
         if (!(await b.isVisible())) continue;
         tried++;
         await b.scrollIntoViewIfNeeded();
         await b.click();
-        await page.waitForSelector("#estimate.show", { timeout: 3000 }).catch(() => {});
-        ok(await page.locator("#estimate").isVisible(), `${p} @${w}: estimate opens from button ${i}`);
+        await page.waitForSelector("#quote.show", { timeout: 3000 }).catch(() => {});
+        ok(await page.locator("#quote").isVisible(), `${p} @${w}: quote panel opens from button ${i}`);
         await page.keyboard.press("Escape");
         await page.waitForTimeout(320);
-        ok(await page.locator("#estimate").isHidden(), `${p} @${w}: estimate closes with Esc (button ${i})`);
+        ok(await page.locator("#quote").isHidden(), `${p} @${w}: quote panel closes with Esc (button ${i})`);
       }
-      ok(tried > 0, `${p} @${w}: at least one estimate button visible`);
+      ok(tried > 0, `${p} @${w}: at least one quote button visible`);
       if (w < 1021) { // buttons inside the mobile menu
         await page.locator(".burger").click();
-        await page.locator(".nav-mobile-cta [data-open-estimate]").click();
-        ok(await page.locator("#estimate").isVisible(), `${p} @${w}: estimate opens from mobile menu`);
+        await page.locator(".nav-mobile-cta [data-open-quote]").click();
+        ok(await page.locator("#quote").isVisible(), `${p} @${w}: quote panel opens from mobile menu`);
         await page.keyboard.press("Escape"); await page.waitForTimeout(320);
+      }
+      if (w === 390 || w === 320) {
+        const small = await page.evaluate(() => [...document.querySelectorAll("main p, main li, main a.btn, main button, main label")]
+          .filter((n) => n.offsetParent && !n.closest(".sr-only,.est,.fine,.est-fine,.plan-tag,.eyebrow,.crumbs,.ov-cap,.hint,.err")).filter((n) => parseFloat(getComputedStyle(n).fontSize) < 16)
+          .map((n) => n.className + ":" + n.textContent.trim().slice(0, 30)).slice(0, 5));
+        ok(small.length === 0, `${p} @${w}: body text under 16px: ${small.join(" | ")}`);
+        const tiny = await page.evaluate(() => [...document.querySelectorAll("main a.btn, main button, .mbar a, .burger, .hdr a, .nav a")]
+          .filter((n) => n.offsetParent).map((n) => [n, n.getBoundingClientRect()]).filter(([, r]) => r.width && (r.height < 44 || r.width < 44))
+          .map(([n, r]) => `${n.textContent.trim().slice(0, 20)} ${Math.round(r.width)}x${Math.round(r.height)}`).slice(0, 5));
+        ok(tiny.length === 0, `${p} @${w}: tap targets under 44px: ${tiny.join(" | ")}`);
       }
       ok(errors.length === 0, `${p} @${w}: console errors: ${errors.join(" | ")}`);
       await ctx.close();
     }
   }
 
-  console.log("3. Estimate maths");
+  console.log("3. No prices or estimates anywhere a customer can see");
   {
-    const { ctx, page } = await newPage(browser, 390);
-    await load(page, "index.html");
-    await page.locator(".mbar [data-open-estimate]").click();
-    const price = async () => { await page.waitForTimeout(650); return page.locator("[data-est-price]").textContent(); }; // prices count to their value
-    const note = () => page.locator("[data-est-note]").textContent();
-    ok((await price()) === "$200", `3 bed / 2 bath / every 2 weeks = $200 (got ${await price()})`);
-    await page.locator('input[name="first"]').check();
-    ok((await note()).includes("$280"), `first clean = $280 (got ${await note()})`);
-    await page.locator('input[name="first"]').uncheck();
-    // pure-function checks against the brief
-    await page.waitForTimeout(1200);
-    const r = await page.evaluate(() => {
-      const P = window.SPRING_SITE.pricing, c = window.SpringEstimate.calc;
-      const s = (o) => Object.assign({ type: "regular", bedrooms: 3, bathrooms: 2, size: "s1", freq: "biweekly", first: false, addons: [] }, o);
-      return {
-        from: window.SpringEstimate.fromPrices(P),
-        weekly: c(P, s({ freq: "weekly" })).perVisit, monthly: c(P, s({ freq: "monthly" })).perVisit,
-        first: c(P, s({ first: true })).first,
-        deepBig: c(P, s({ type: "deep", freq: "once", size: "s4" })).perVisit,
-        extras: c(P, s({ freq: "once", addons: ["oven", "fridge", "windows", "pollen", "pets"] })).perVisit,
-        heroFrom: Array.from(document.querySelectorAll("[data-from]")).map((e) => e.getAttribute("data-from") + e.textContent)
-      };
-    });
-    ok(r.from.regular === 120 && r.from.deep === 225 && r.from.move === 265, `from prices 120/225/265 (got ${JSON.stringify(r.from)})`);
-    ok(r.weekly === 190 && r.monthly === 210, `plan prices weekly 190, monthly 210 (got ${r.weekly}, ${r.monthly})`);
-    ok(r.first === 280, `first clean 280 (got ${r.first})`);
-    ok(r.deepBig === 440, `deep 3/2 over 3,500 sq ft = 235*1.5*1.25=440.6 -> 440 (got ${r.deepBig})`);
-    ok(r.extras === 405, `one-time 3/2 + all extras = 235+170 = 405 (got ${r.extras})`);
-    ok(r.heroFrom.every((t) => /regular\$120|deep\$225|move\$265/.test(t)), `page from-prices match tool: ${r.heroFrom}`);
-    // stepper changes the price live
-    await page.locator('[data-stepper="bedrooms"] [data-inc]').click();
-    ok((await price()) === "$225", `4 bed / 2 bath every 2 weeks = 265*0.85=225.25 -> $225 (got ${await price()})`);
-    await ctx.close();
+    const MONEY = /\$\s?\d|\d+\s?%\s?off|estimate|price[sd]? in the open|priced in the open/i;
+    for (const p of PAGES) {
+      const { ctx, page } = await newPage(browser, 1280);
+      await load(page, p);
+      const visible = await page.evaluate(() => document.body.innerText);
+      const hidden = await page.evaluate(() => [document.title, ...[...document.querySelectorAll("meta[content]")].map((m) => m.content),
+        ...[...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent),
+        ...[...document.querySelectorAll("[aria-label],[alt],[title]")].map((n) => [n.getAttribute("aria-label"), n.getAttribute("alt"), n.getAttribute("title")].join(" "))].join("\n"));
+      ok(!MONEY.test(visible), `${p}: visible text has a price or "estimate": ${(visible.match(MONEY) || [])[0]}`);
+      ok(!MONEY.test(hidden), `${p}: title, meta, Open Graph or JSON-LD has a price or "estimate": ${(hidden.match(MONEY) || [])[0]}`);
+      const ld = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent).join(""));
+      ok(!/priceRange|offers/.test(ld), `${p}: no priceRange or offers in JSON-LD`);
+      // open the quote panel and walk to the review step: still no number
+      await page.locator("[data-open-quote]").first().evaluate((b) => b.click());
+      await page.waitForSelector("#quote.show", { timeout: 3000 }).catch(() => {});
+      const panel = await page.locator("#quote").innerText();
+      ok(!MONEY.test(panel), `${p}: quote panel shows a price: ${(panel.match(MONEY) || [])[0]}`);
+      await ctx.close();
+    }
+    const raw = JSON.stringify(site);
+    ok(!/"pricing"|"price|\$\d|percent|discount|estimate/i.test(raw), "site.json holds no prices, discounts or estimate wording");
+    for (const f of ["index.html", "assets/js/site.js", "assets/js/motion.js"]) {
+      const t = fs.readFileSync(path.join(ROOT, f), "utf8");
+      ok(!/\$\d/.test(t.replace(/\$\{|\$\(/g, "")), `${f}: no dollar amounts`);
+    }
+    ok(!fs.existsSync(path.join(ROOT, "assets/js/estimate.js")), "old estimate calculator removed");
   }
 
   console.log("4. Plan buttons preselect frequency");
   {
     const { ctx, page } = await newPage(browser, 1280);
     await load(page, "index.html");
-    await page.locator('[data-freq="weekly"][data-open-estimate]').first().click();
+    await page.locator('[data-freq="weekly"][data-open-quote]').first().click();
     ok(await page.locator('input[name="freq"][value="weekly"]').isChecked(), "Weekly plan opens with weekly selected");
-    await page.waitForTimeout(650);
-    ok((await page.locator("[data-est-price]").textContent()) === "$190", "weekly plan shows $190");
+    ok((await page.locator(".plan").count()) === 3, "three plans kept");
+    ok((await page.locator(".plan-pop .plan-tag").textContent()) === "Most popular", "every-2-weeks plan keeps its tag");
     await ctx.close();
   }
 
@@ -168,13 +171,13 @@ async function openFill(page) {
     await load(page, "index.html");
     const opener = page.locator(".hdr-cta");
     await opener.focus(); await page.keyboard.press("Enter");
-    await page.waitForSelector("#estimate.show");
+    await page.waitForSelector("#quote.show");
     let inside = true;
     for (let i = 0; i < 45; i++) {
       await page.keyboard.press(i % 7 === 6 ? "Shift+Tab" : "Tab");
-      inside = inside && (await page.evaluate(() => document.getElementById("estimate").contains(document.activeElement)));
+      inside = inside && (await page.evaluate(() => document.getElementById("quote").contains(document.activeElement)));
     }
-    ok(inside, "focus stays inside the estimate panel");
+    ok(inside, "focus stays inside the quote panel");
     await page.keyboard.press("Escape"); await page.waitForTimeout(320);
     ok(await page.evaluate(() => document.activeElement.classList.contains("hdr-cta")), "focus returns to the button that opened the panel");
     await ctx.close();
@@ -184,7 +187,7 @@ async function openFill(page) {
   {
     const { ctx, page } = await newPage(browser, 390);
     await load(page, "index.html");
-    await page.locator(".mbar [data-open-estimate]").click();
+    await page.locator(".mbar [data-open-quote]").click();
     await page.locator("[data-est-next]").click();
     ok(await page.locator("#e-zip-err").isVisible(), "missing ZIP shows a message");
     await page.locator("#e-zip").fill("30305");
@@ -212,7 +215,8 @@ async function openFill(page) {
     await page.locator("[data-est-next]").click();
     ok(await page.locator('[data-step="3"]').isVisible(), "step 3 reached once valid");
     ok((await page.locator("[data-est-steplabel]").textContent()).includes("Step 3 of 3"), "step label 3 of 3");
-    ok(await page.locator(".est-price").isVisible(), "estimate visible on step 3");
+    ok(await page.locator("[data-est-summary]").isVisible(), "review shown on step 3");
+    ok((await page.locator("[data-est-send]").textContent()).includes("Send my quote request"), "send button reads Send my quote request");
     await ctx.close();
   }
 
@@ -238,7 +242,7 @@ async function openFill(page) {
       }
     });
     await load(page, "index.html");
-    await page.locator(".mbar [data-open-estimate]").click();
+    await page.locator(".mbar [data-open-quote]").click();
     await openFill(page);
     if (c.honeypot) await page.evaluate(() => { document.getElementById("e-company").value = "http://spam.example"; });
     await page.locator("[data-est-next]").click();
@@ -246,12 +250,12 @@ async function openFill(page) {
     await page.waitForSelector(".result", { timeout: 5000 }).catch(() => {});
     const okShown = await page.locator(".result-ok").count();
     const fb = await page.locator("[data-sms-fallback]").count();
-    if (c.expect === "ok") ok(okShown === 1 && fb === 0, `${c.name}: success shown`);
+    if (c.expect === "ok") ok(okShown === 1 && fb === 0 && (await page.locator(".result-ok").textContent()).includes("Sent"), `${c.name}: success shown`);
     else {
       ok(okShown === 0, `${c.name}: never claims sent`);
       ok(fb === 1, `${c.name}: "Tap to send by text" shown`);
       const href = await page.locator("[data-sms-fallback]").getAttribute("href");
-      ok(href.startsWith("sms:+16783349143") && decodeURIComponent(href).includes("Estimate: $200 a visit"), `${c.name}: SMS link prefilled`);
+      ok(href.startsWith("sms:+16783349143") && decodeURIComponent(href).includes("free quote") && !decodeURIComponent(href).includes("$"), `${c.name}: SMS link prefilled`);
       ok(await page.locator("[data-copy]").isVisible(), `${c.name}: Copy button shown`);
     }
     ok(calls === c.calls, `${c.name}: ${calls} request(s) to the form service (expected ${c.calls})`);
@@ -285,12 +289,13 @@ async function openFill(page) {
     ok((await page.locator("#faq .faq-item").count()) === 9, "nine FAQs on the home page");
     const b = page.locator("#faq .faq-item button").first();
     await b.click(); ok((await b.getAttribute("aria-expanded")) === "true", "FAQ opens");
-    ok(await page.locator("[data-strip]").isVisible(), "photo strip shows the example photos while no work photos are listed");
-    ok(await page.locator("[data-strip-note]").isVisible(), "example photo strip is labelled");
-    ok((await page.locator("[data-strip-track] img").first().getAttribute("src")).includes("assets/examples/"), "strip uses the example files");
-    ok((await page.locator(".hero .ex-badge").textContent()).includes("not our team"), "hero team photo labelled as an example");
-    ok((await page.locator(".svc-card .ex-badge").count()) === 4, "all four service photos labelled as examples");
-    ok(await page.evaluate(() => [...document.querySelectorAll("img.ex-img")].every((i) => i.complete && i.naturalWidth > 0)), "example photos load");
+    ok(await page.locator("[data-strip]").isHidden(), "photo strip hidden until the owners' work photos are listed");
+    ok(await page.locator("[data-owners-photo]").first().isHidden(), "owners' photo frame hidden until their photo is added");
+    ok(await page.locator(".svc-card .card-photo:visible").count() === 0, "service photo slots hidden until photos are added");
+    ok(await page.locator("main img").count() === 0, "no stock or example photos on the page");
+    ok(!fs.existsSync(path.join(ROOT, "assets/examples")), "stock example photos removed from the repo");
+    ok(!fs.existsSync(path.join(ROOT, "photo-guide.html")), "photo guide page replaced by PHOTO-SHOT-LIST.md");
+    ok(fs.existsSync(path.join(ROOT, "PHOTO-SHOT-LIST.md")), "shot list for the owners present");
     ok(await page.locator("[data-reviews-live]").isHidden(), "reviews hidden until a Google link is set");
     ok(await page.locator("[data-reviews-ask]").isVisible(), "honest review prompt shown");
     ok(await page.locator(".tb-hours").isHidden(), "hours hidden until confirmed");
@@ -301,7 +306,7 @@ async function openFill(page) {
     const ev = await page.evaluate(() => window.dataLayer.map((d) => d.event));
     await page.locator(".hdr-cta").click(); await page.keyboard.press("Escape");
     const ev2 = await page.evaluate(() => window.dataLayer.map((d) => d.event));
-    ok(ev2.includes("estimate_start") && ev2.length > ev.length, "estimate_start event recorded");
+    ok(ev2.includes("quote_start") && ev2.length > ev.length, "quote_start event recorded");
     await ctx.close();
   }
 
@@ -326,7 +331,6 @@ async function openFill(page) {
     ok((await page.locator("[data-review-write]").getAttribute("href")).includes("review"), "review button uses the Google link");
     ok(await page.locator("[data-owners-quote]").first().isVisible(), "owners' quote shows once set");
     ok(await page.locator("[data-strip]").isVisible(), "photo strip shows once photos are listed");
-    ok(await page.locator("[data-strip-note]").isHidden(), "example label goes once real work photos are listed");
     ok((await page.locator("[data-strip-track] img").first().getAttribute("src")).includes("assets/work/sample.webp"), "strip uses the owners' photos");
     await page.locator("[data-strip-toggle]").click();
     ok((await page.locator("[data-strip-toggle]").getAttribute("aria-pressed")) === "true", "photo strip pauses");
@@ -334,32 +338,23 @@ async function openFill(page) {
     await ctx.close();
   }
 
-  console.log("10b. Example photos give way to the owners' own");
+  console.log("10b. Owners' own photos switch their sections on");
   {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1200"/>';
     const own = Object.assign({}, site, {
-      owners: Object.assign({}, site.owners, { photo: "assets/img/owners.webp" }),
-      services: site.services.map((s) => (s.id === "deep" ? Object.assign({}, s, { photo: "assets/img/deep.webp" }) : s))
+      owners: Object.assign({}, site.owners, { photo: "assets/owners/owners.webp" }),
+      services: site.services.map((s) => (s.id === "deep" ? Object.assign({}, s, { photo: "assets/work/deep.webp" }) : s))
     });
     const { ctx, page } = await newPage(browser, 1280, { route: async (pg) => {
       await pg.route("**/data/site.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(own) }));
-      await pg.route("**/assets/img/*.webp", (r) => r.fulfill({ contentType: "image/svg+xml", body: svg }));
+      await pg.route(/assets\/(owners|work)\/.*\.webp/, (r) => r.fulfill({ contentType: "image/svg+xml", body: svg }));
     } });
     await load(page, "index.html");
-    ok((await page.locator(".hero [data-owners-photo] img").getAttribute("src")).includes("assets/img/owners.webp"), "owners' photo replaces the example");
-    ok((await page.locator(".hero .ex-badge").count()) === 0, "example label goes with the owners' photo");
-    ok((await page.locator(".svc-card .ex-badge").count()) === 3, "a real service photo replaces its example only");
+    ok(await page.locator(".hero [data-owners-photo]").isVisible(), "owners' photo frame shows once a photo is set");
+    ok((await page.locator(".hero [data-owners-photo] img").getAttribute("src")).includes("assets/owners/owners.webp"), "owners' photo read from assets/owners/");
+    ok(await page.locator("#owners [data-owners-wrap]").evaluate((n) => !n.classList.contains("no-photo")), "owners block switches to its two-column layout");
+    ok(await page.locator('[data-service-photo="deep"]').isVisible() && await page.locator('[data-service-photo="regular"], [data-service-photo="recurring"]').first().isHidden(), "only the service with a photo shows one");
     await ctx.close();
-
-    const off = Object.assign({}, site, { examplePhotos: Object.assign({}, site.examplePhotos, { show: false }) });
-    const t = await newPage(browser, 1280, { route: async (pg) => {
-      await pg.route("**/data/site.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(off) }));
-    } });
-    await load(t.page, "index.html");
-    ok((await t.page.locator("[data-example]").count()) === 0, "show:false takes every example photo off");
-    ok(await t.page.locator("[data-strip]").isHidden(), "show:false with no work photos hides the strip");
-    ok(await t.page.locator(".hero .ov-art svg").isVisible(), "illustration returns when examples are off");
-    await t.ctx.close();
   }
 
   console.log("12. Motion (MOTION.md)");
@@ -371,7 +366,7 @@ async function openFill(page) {
     await page.waitForTimeout(120);
     ok(await page.locator(".morph-shell").count() === 1, "effect 01: button shell morphs into the panel");
     await page.waitForTimeout(600);
-    ok(await page.locator(".morph-shell").count() === 0 && await page.locator("#estimate.show").isVisible(), "effect 01: shell cleared, panel shown");
+    ok(await page.locator(".morph-shell").count() === 0 && await page.locator("#quote.show").isVisible(), "effect 01: shell cleared, panel shown");
     await page.keyboard.press("Escape"); await page.waitForTimeout(600);
     ok(await page.locator(".morph-shell").count() === 0, "effect 01: shell cleared after closing");
     await page.locator("#plans").scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
@@ -380,7 +375,6 @@ async function openFill(page) {
     await page.waitForTimeout(2600);
     const end = await page.evaluate(() => Array.from(document.querySelectorAll(".plan")).map((c) => c.style.transform + "|" + getComputedStyle(c).opacity));
     ok(end.every((t) => t === "|1"), "effect 07: cards settle exactly at rest: " + end);
-    ok((await page.locator('.plan [data-plan="biweekly"]').textContent()) === "$200", "plan price lands exactly on $200");
     await page.locator(".stats").scrollIntoViewIfNeeded(); await page.waitForTimeout(1300);
     ok((await page.locator(".stats strong").first().textContent()) === "10+", "stat counts up and lands on 10+");
     ok(errors.length === 0, "motion: no console errors " + errors.join(" | "));
@@ -390,24 +384,20 @@ async function openFill(page) {
     const { ctx, page } = await newPage(browser, 390, { reduce: true });
     await load(page, "index.html");
     ok(!(await page.evaluate(() => document.documentElement.classList.contains("motion"))), "reduced motion: motion off");
-    await page.locator(".mbar [data-open-estimate]").click();
+    await page.locator(".mbar [data-open-quote]").click();
     ok(await page.locator(".morph-shell").count() === 0, "reduced motion: no morph");
-    ok((await page.locator("[data-est-price]").textContent()) === "$200", "reduced motion: price shown at once");
     await ctx.close();
   }
 
-  console.log("13. Round 2: services panel, plan tabs, masked titles, photo reveal, video");
+  console.log("13. Services panel, masked titles, video, fonts");
   {
-    const FROM = { regular: 120, deep: 225, move: 265 };
     const { ctx, page, errors } = await newPage(browser, 1280);
     await load(page, "index.html");
     await page.hover(".sub-btn"); await page.waitForTimeout(450);
     ok(await page.locator(".has-sub.open").count() === 1 && (await page.locator(".sub-btn").getAttribute("aria-expanded")) === "true", "panel opens on hover (desktop)");
     ok(await page.locator(".mega-list li").count() === 4, "panel lists four services");
-    const prices = await page.locator(".mega-p").allTextContents();
-    ok(prices[0].includes(`$${FROM.regular}`) && prices[1].includes(`$${FROM.deep}`) && prices[2].includes(`$${FROM.move}`) && prices[3].includes("Priced for your space"),
-      "panel prices match the estimate logic: " + prices.join(" / "));
-    ok(await page.locator(".mega-foot [data-open-estimate]").isVisible(), "panel has the estimate button");
+    ok(await page.locator(".mega-p").count() === 0, "panel shows no prices");
+    ok((await page.locator(".mega-foot [data-open-quote]").textContent()).trim() === "Get a free quote", "panel has the free-quote button");
     ok(await page.evaluate(() => getComputedStyle(document.querySelector(".mega-foot .btn")).color) === "rgb(255, 255, 255)", "panel button text is white");
     await page.mouse.move(5, 880); await page.waitForTimeout(450);
     ok(await page.locator(".has-sub.open").count() === 0, "panel closes when the pointer leaves");
@@ -415,12 +405,18 @@ async function openFill(page) {
     ok(await page.locator(".has-sub.open").count() === 1, "panel opens from the keyboard");
     await page.keyboard.press("Escape");
     ok(await page.locator(".has-sub.open").count() === 0, "Esc closes the panel");
-    ok(await page.locator("[data-plan-tabs]").isHidden(), "plan tabs hidden on desktop");
+    ok(await page.locator("[data-plan-tabs]").count() === 0, "no plan tabs (no prices to compare)");
     ok(await page.locator(".sec-head h2 .mask-in").count() >= 5, "section titles wrapped for the masked rise");
-    ok((await page.locator("#plans-h").textContent()) === "The more often we come, the less each visit costs", "masked title text unchanged");
-    await page.locator("#services").scrollIntoViewIfNeeded(); await page.waitForTimeout(1400);
-    ok(await page.evaluate(() => [...document.querySelectorAll(".svc-card .card-photo")].every((el) => getComputedStyle(el, "::after").transform.startsWith("matrix(0"))), "service photos fully uncovered");
-    ok(await page.evaluate(() => [...document.querySelectorAll("img.ex-img")].every((i) => i.complete && i.naturalWidth > 0)), "photos loaded behind the reveal");
+    ok((await page.locator("#plans-h").textContent()) === "Choose how often we come", "masked title text unchanged");
+    const fonts = await page.evaluate(() => ({ h1: getComputedStyle(document.querySelector("h1")).fontFamily, h2: getComputedStyle(document.querySelector("h2")).fontFamily,
+      body: getComputedStyle(document.querySelector(".lead")).fontFamily, btn: getComputedStyle(document.querySelector(".btn")).fontFamily,
+      script: [...document.querySelectorAll("*")].filter((n) => n.children.length === 0 && /Dancing Script/.test(getComputedStyle(n).fontFamily) && n.textContent.trim()).map((n) => n.closest(".hero") ? "hero" : n.className) }));
+    ok(/Cormorant Garamond/.test(fonts.h1) && /Cormorant Garamond/.test(fonts.h2), "headlines in Cormorant Garamond");
+    ok(/^"?Montserrat/.test(fonts.body) && /^"?Montserrat/.test(fonts.btn), "body and buttons in Montserrat");
+    ok(fonts.script.length === 1 && fonts.script[0] === "hero", "one script accent, in the hero only: " + fonts.script);
+    const css = fs.readFileSync(path.join(ROOT, "assets/css/site.css"), "utf8");
+    ok(!/Inter\b/.test(css) && !/Inter[:+]/.test(await page.content()), "Inter dropped");
+    ok(await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === "rgb(250, 245, 236)", "warm cream background");
     const film = page.locator("[data-film]");
     ok(await film.count() === 1, "home has the how-it-works video");
     const src = await page.locator("[data-film] source").getAttribute("src");
@@ -428,44 +424,37 @@ async function openFill(page) {
     const poster = await page.request.get(BASE + (await page.locator("[data-film] video").getAttribute("poster"))); ok(poster.status() === 200, "video poster is served");
     ok(!(await page.locator("[data-film] video").getAttribute("autoplay")), "video never autoplays");
     await page.locator("[data-film-play]").click(); await page.waitForTimeout(1200);
-    const st = await page.evaluate(() => { const v = document.querySelector("[data-film] video"); return { t: v.currentTime, muted: v.muted, controls: v.controls }; });
+    const st = await page.evaluate(() => { const v = document.querySelector("[data-film] video"); return { t: v.currentTime, muted: v.muted, controls: v.controls, d: v.duration }; });
     ok(st.t > 0 && !st.muted && st.controls, "tapping play starts the video with sound and controls: " + JSON.stringify(st));
-    ok(await page.locator(".film-transcript p").count() === 6, "transcript has the six spoken lines");
-    ok(errors.length === 0, "round 2 desktop: no console errors " + errors.join(" | "));
+    const label = await page.locator("[data-film-play]").textContent();
+    ok(label.includes(`(${Math.floor(st.d)} s)`), `play button length matches the video (${label.trim()} vs ${st.d})`);
+    const lines = await page.locator(".film-transcript p").allTextContents();
+    ok(lines.length === 5 && !lines.join(" ").match(/\$|estimate|price/i), "transcript has the five spoken lines, no price: " + lines.length);
+    const vtt = await page.request.get(BASE + "assets/video/how-it-works.vtt");
+    if (vtt.status() === 200) ok(!/\$|estimate/i.test(await vtt.text()), "captions file has no price or estimate");
+    ok(errors.length === 0, "desktop: no console errors " + errors.join(" | "));
     await ctx.close();
   }
   {
     const { ctx, page, errors } = await newPage(browser, 390);
     await load(page, "index.html");
-    ok(await page.locator("[data-plan-tabs]").isVisible(), "plan tabs show on phones");
-    const vis = () => page.evaluate(() => [...document.querySelectorAll(".plans .plan")].filter((c) => !c.hidden).map((c) => c.dataset.planCard));
-    ok(JSON.stringify(await vis()) === '["biweekly"]', "phones start on the popular plan");
     await page.locator("#plans").scrollIntoViewIfNeeded(); await page.waitForTimeout(1100);
-    await page.locator('[data-tab="weekly"]').click(); await page.waitForTimeout(700);
-    ok(JSON.stringify(await vis()) === '["weekly"]' && (await page.locator('#plan-weekly [data-plan]').textContent()) === "$190", "weekly tab shows one card and lands exactly on $190");
-    await page.locator('[data-tab="weekly"]').focus(); await page.keyboard.press("End"); await page.waitForTimeout(700);
-    ok((await page.locator('[data-tab="monthly"]').getAttribute("aria-selected")) === "true" && (await page.locator('#plan-monthly [data-plan]').textContent()) === "$210", "End key moves to monthly, $210");
-    await page.keyboard.press("ArrowRight"); await page.waitForTimeout(100);
-    ok((await page.locator('[data-tab="weekly"]').getAttribute("aria-selected")) === "true", "arrow keys wrap around the tabs");
-    ok((await page.locator("#plan-weekly").getAttribute("role")) === "tabpanel", "cards are tab panels on phones");
-    await page.locator("#plan-weekly [data-open-estimate]").click(); await page.waitForTimeout(700);
-    ok(await page.locator('input[name="freq"][value="weekly"]').isChecked(), "tabbed plan button still preselects the frequency");
+    ok(await page.locator(".plan").nth(2).isVisible(), "phones show all three plans");
+    await page.locator("#plan-weekly [data-open-quote]").click(); await page.waitForTimeout(700);
+    ok(await page.locator('input[name="freq"][value="weekly"]').isChecked(), "plan button preselects the frequency on phones");
     await page.keyboard.press("Escape"); await page.waitForTimeout(500);
     await page.locator(".burger").click(); await page.waitForTimeout(350); await page.locator(".sub-btn").click(); await page.waitForTimeout(450);
     ok(await page.locator(".mega-list a").first().isVisible(), "phone menu opens the services list");
-    ok(await page.locator(".mega-foot").isHidden(), "phone menu skips the duplicate estimate button");
+    ok(await page.locator(".mega-foot").isHidden(), "phone menu skips the duplicate quote button");
     ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "no sideways scroll at 390");
-    ok(errors.length === 0, "round 2 phone: no console errors " + errors.join(" | "));
+    ok(errors.length === 0, "phone: no console errors " + errors.join(" | "));
     await ctx.close();
   }
   {
     const { ctx, page } = await newPage(browser, 390, { reduce: true });
     await load(page, "index.html");
     ok(await page.locator(".sec-head h2 .mask-in").count() === 0, "reduced motion: titles not masked");
-    await page.locator("#plans").scrollIntoViewIfNeeded();
-    await page.locator('[data-tab="monthly"]').click();
-    ok((await page.locator('#plan-monthly [data-plan]').textContent()) === "$210", "reduced motion: tab price shown at once");
-    ok(await page.evaluate(() => getComputedStyle(document.querySelector(".svc-card .card-photo"), "::after").display) === "none", "reduced motion: no photo cover");
+    ok(await page.evaluate(() => [...document.querySelectorAll(".reveal")].every((n) => getComputedStyle(n).opacity === "1")), "reduced motion: everything visible at once");
     await ctx.close();
   }
 
@@ -482,12 +471,12 @@ async function openFill(page) {
         await page.screenshot({ path: path.join(ROOT, "docs/screenshots", name), fullPage: true });
         await ctx.close();
       }
-      // the estimate panel itself
+      // the quote panel itself
       const { ctx, page } = await newPage(browser, w, { reduce: true });
       await load(page, "index.html");
-      await page.locator(w < 1021 ? ".mbar [data-open-estimate]" : ".hdr-cta").click();
+      await page.locator(w < 1021 ? ".mbar [data-open-quote]" : ".hdr-cta").click();
       await page.waitForTimeout(300);
-      await page.screenshot({ path: path.join(ROOT, "docs/screenshots", `estimate-panel-${w}.png`) });
+      await page.screenshot({ path: path.join(ROOT, "docs/screenshots", `quote-panel-${w}.png`) });
       await ctx.close();
     }
   }

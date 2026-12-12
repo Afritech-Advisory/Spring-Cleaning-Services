@@ -15,49 +15,61 @@ Brand colours below win over anything sampled from a frame.
 
 ## 0. One look
 
-One master look for everything Spring says: bright, airy grounds, steel blue as the main
-colour, pollen gold as the single spark. This is a client look: it never borrows Afritech
-navy and green.
+Revision 3 (Andrew's brief, 12 December 2026): one master look for everything Spring says,
+warm and calm. Spring's steel blue and pollen gold on a warm cream ground, Cormorant Garamond
+headlines, Montserrat for everything else, glassy floating cards, soft round photo frames and
+generous rounded spacing. The look was asked for "after ellsnells.com"; that site could not be
+opened from the build machine, so it follows the brief's description of it, and none of that
+site's words, photos or logo are used. This is a client look: it never borrows Afritech navy
+and blue, and carries no Afritech branding.
+
+No prices, rates, savings or "estimate" anywhere a customer can see, in pages or in motion
+(the owners, through Andrew, 12 December 2026). The site asks for a free quote; the owners
+send the quote by text.
 
 ## 1. Colours, as hex, and what each is for
 
 | Hex | Role |
 |---|---|
+| #faf5ec | Cream. The page ground and the ground of every video frame |
+| #f4ecdf / #eadfcb | Warm band and its deeper tint. Section bands, icon circles, steppers |
+| #e3d5bf | Line. Card and input borders on cream |
+| rgba(255,255,255,.62 to .96) | Glass. Floating cards over cream, with a 14 px backdrop blur and a white rim |
 | #2f5f8a | Steel blue. Main colour: buttons, icons, the logo tile, motion fills |
-| #24507a / #1d4266 | Deep steel. Hover states, big prices, the dark end of gradients |
-| #10233a | Navy. Top bar, footer, the dark ground of video frames |
-| #15263a | Ink. Headlines and body text on light grounds |
-| #ffffff | White. The page ground and card surfaces (Spring's own brand, kept from v2) |
-| #f1f6fb / #e3edf6 | Sky tints. Section bands and the light ground of video frames |
-| #f2c94c | Pollen gold. The one accent: the sparkle, the "Most popular" tag, the motion edge marker, the key number on dark grounds |
-| #fdf5d8 | Gold soft. Pollen and review callouts |
-| #1d6b3a on #e7f4ec | Savings. "Save 15%", "You save $35" |
+| #24507a / #1d4266 | Deep steel. Hover states, the script accent, links |
+| #10233a | Navy. Top bar, footer, business and closing bands, the mobile bar |
+| #15263a | Ink. Headlines and body text on cream |
+| #4b5d70 | Muted ink. Secondary text (6:1 on cream) |
+| #f2c94c | Pollen gold. Fills only: step numbers, the "Most popular" tag, buttons on navy, the sparkle. Never gold text on cream |
 
-Kept for meaning only: the red error state (#b3261e). No other accents.
+Kept for meaning only: the red error state (#b3261e) and the green "We clean in your area"
+(#1d6b3a). All text passes WCAG AA.
 
 ## 2. Fonts and type sizes
 
 | Role | Font | Web | Video at 1080 px wide |
 |---|---|---|---|
-| Hero title | Montserrat 800 | clamp(2rem, 7vw, 3.4rem) | 104 to 120 px, leading 1.05 |
-| Section title | Montserrat 800 | clamp(1.6rem, 4.6vw, 2.4rem) | 64 to 72 px |
-| Big number (price) | Montserrat 800, tabular | 2.2 to 2.4rem | 180 to 220 px |
-| Body and captions | Inter 400 to 600 | 16 to 18 px | 40 to 46 px, 600 |
-| Labels | Montserrat 700, upper case, 0.08 em | 0.8rem | 26 px |
+| Hero title | Cormorant Garamond 600, lining numbers | clamp(2.5rem, 9vw, 4.4rem) | 104 to 120 px, leading 1.04 |
+| Hero accent | Dancing Script 600, one phrase ("just a text away.") | 1.04 em of the title | not used in video |
+| Section title | Cormorant Garamond 600 | clamp(2rem, 6vw, 3.1rem) | 64 to 88 px |
+| Card title | Cormorant Garamond 700 | 1.5 to 1.8rem | 64 px |
+| Body, buttons and captions | Montserrat 400 to 700 | 16 px minimum, 1.6 leading | 40 to 46 px, 600 |
+| Labels | Montserrat 700, upper case, 0.08 em | 0.82rem | 26 px |
 
-Fonts are embedded in every self-contained motion file.
+The script face appears once, in the home hero, and nowhere else. Inter is no longer used.
+Fonts are embedded in every self-contained motion file (Montserrat and Cormorant Garamond,
+SIL Open Font License).
 
 ## 3. Timing: how things come in, hold and leave
 
 - **Web entrances:** rise 24 px and fade in over 0.7 s (60 px at video scale). Cards in one
   row stagger by 0.1 s; lines of text in one block stagger by 0.3 s.
-- **Numbers:** count to the real value over 0.9 s on first view, 0.45 s on a live change,
-  and stop on it exactly. Never count a value that is not a real number ("Free", "$0").
-- **Estimate panel:** the button that was pressed grows into the panel over 0.45 s; the
+- **Numbers:** count to the real value over 0.9 s on first view and stop on it exactly
+  (the "10+" and "2" stats). Never count a value that is not a real number ("Free", "No").
+- **Quote panel:** the button that was pressed grows into the panel over 0.45 s; the
   panel's contents fade in over the last 0.2 s. Closing shrinks it back into the button
   over 0.35 s.
-- **Hero:** the headline fills over 1.35 s from 0.15 s after load; the lead line rises
-  through a mask from 0.95 s; the owners' picture pushes in 5 % over 9 s.
+- **Hero:** the eyebrow, lead line, buttons and chips rise in turn (0, 0.95, 1.25 and 1.55 s).
 - **Loops (posts, GIFs):** 8 s. Move 0.0 to 2.2 s, hold to 6.6 s, return by 8.0 s.
   Something small stays alive in the hold.
 - **Video frame rate:** 30 fps.
@@ -65,19 +77,16 @@ Fonts are embedded in every self-contained motion file.
   0.22 s (fade, rise 8 px, scale from 98 %), its four services following 0.04 s apart, and
   closes 0.16 s after the pointer leaves. On phones it opens as an accordion over 0.3 s.
   The menu never waits for motion: links work from the first frame.
-- **Plan tabs (phones only, below 768 px):** the steel-blue marker slides to the chosen tab
-  over 0.45 s; the card rises 12 px in over 0.45 s and its price counts from the last price
-  to the new one over 0.45 s. Desktop keeps the spring stack.
 - **Section titles:** each rises through a mask over 0.8 s, 0.1 s after its block starts.
-- **Service photos:** uncover left to right over 0.9 s (ease-in-out), 0.15 s after the card.
+- **Photos (once the owners' own are added):** uncover left to right over 0.9 s
+  (ease-in-out), 0.15 s after the card.
 
 ## 4. How things move
 
 - **Easing:** ease-out cubic (cubic-bezier(.33,1,.68,1)) for entrances; ease-in-out cubic
   (cubic-bezier(.65,0,.35,1)) for shape changes and camera moves. Springs only on the
-  plan cards. No bounce on prices or facts.
-- **One object changing shape** beats a fade: the button becomes the panel; the pill
-  becomes the price card.
+  plan cards. No bounce on facts.
+- **One object changing shape** beats a fade: the button becomes the quote panel.
 - **Springs:** the three plan cards fan out of a stack with their own damping. "Every 2
   weeks" (the popular plan) is the least damped and settles last.
 - **One clock** in every exported loop: `window.seek(seconds)`, `?render` stops autoplay.
@@ -93,44 +102,46 @@ Fonts are embedded in every self-contained motion file.
   (edge-tts pt-BR-ThalitaMultilingualNeural, rate -10 %, pitch -2 Hz). The owners' own
   voices replace it whenever they record.
 - **Mix:** -16 LUFS integrated, true peak -1.5 dB, AAC 160 kb/s.
-- **Captions** are burned in on every video, word by word: Inter 600, 42 px on 1920 wide,
-  46 px on the Reel, ink on a white card, the spoken word in steel blue.
+- **Captions** are burned in on every video, word by word: Montserrat 600, 40 px on 1920
+  wide, 46 px on the Reel, ink on a white card with a cream rim, the spoken word in steel blue.
 - **The website never plays sound by itself.** The home video plays only when tapped.
 
 ## 5. Texture and finish
 
-Clean and bright: no film grain, no vignette, no light leaks (that is Afritech's finish,
-not Spring's). Cards have 18 px corners and soft steel-tinted shadows. The gold sparkle
-is the only flourish, and it twinkles only in loops.
+Warm and soft: no film grain, no vignette, no light leaks (that is Afritech's finish, not
+Spring's). Two faint radial washes (warm sand top right, cool grey bottom left) on the cream.
+Cards have 26 px corners, glass cards a white rim and a long soft shadow; photo frames are
+an arch (round top, 40 px bottom corners) with a 6 px white border. The gold sparkle is the
+only flourish, and it twinkles only in the video's opening title.
 
 ## 6. Five things Spring motion must never do
 
-1. Never show a price that the estimate logic would not give. Sample content says "example".
+1. Never show a price, rate, saving or "estimate", in any frame (revision 3).
 2. Never invent a review, rating, badge, city or service in motion either.
 3. Never move text the visitor is reading: entrances finish before anyone could start a line.
-4. Never block the page: motion never delays a button, the menu or the estimate.
+4. Never block the page: motion never delays a button, the menu or the quote panel.
 5. Never run with prefers-reduced-motion on.
 
 ## 7. One example, shot by shot, done right
 
-The 8-second "estimate" loop (1080 x 1350, `motion/estimate-loop.html`):
-1. 0.0 s: on a sky ground, the logo top left, a steel-blue pill "Get my estimate" in the
-   middle of the frame, and the line "A cleaner home, with the owners just a text away."
-2. 0.0 to 2.2 s: the pill's shell stretches into a white estimate card. Its label fades
-   in the first quarter; a faint outline of the pill stays where it started.
-3. The card fills in: "Every 2 weeks · 3 bed / 2 bath", the price counting up to $200,
-   and "You save $35 a visit" in the savings green.
-4. 2.2 to 6.6 s: the hold. The gold sparkle twinkles and the "Send to the owners by text"
-   bar fills.
-5. 6.6 to 8.0 s: the card folds back into the pill.
+The 8-second "quote" loop (1080 x 1920, `motion/how-it-works.html?fmt=reel&loop=quote`):
+1. 0.0 s: on cream, the Spring chip top left and the real quote panel ("Your free quote",
+   ZIP, type of clean, bedrooms and bathrooms) filling the frame.
+2. 0.0 to 2.2 s: the camera eases down the panel while a glass card rises in: "Free · No
+   obligation", "Your free quote", and three gold-numbered steps (Tell us about your home;
+   Cassius or Jarlene read it; Your quote arrives by text), each sliding in 0.55 s apart.
+3. 2.2 to 6.6 s: the hold, with the card fully readable.
+4. 6.6 to 8.0 s: the camera eases back to frame 0, so the loop is seamless.
 
-## 8. The "how it works" video (5 Dec 2026)
+## 8. The "how it works" video (5 Dec 2026, re-cut 12 Dec 2026)
 
-`motion/how-it-works.html` (one clock, `window.seek`, `?render`, `?fmt=reel`, `?loop=price|trust`),
-rebuilt by `motion/src/export.sh`. 41.5 s at 30 fps: hook title, the real home page, the real
-estimate panel down to the example price ($200 counting up, labelled "Example price"), the
-real "why" section with four facts, the phone with the Text button ringed in gold, and it ends
-on the Spring end card: logo, "Get my estimate in 60 seconds", "Call or text 678-334-9143" and
-"Serving metro Atlanta". No Afritech card or branding: this is Spring's own video (Andrew, 5 Dec 2026).
-Every screen is a capture of this website; every fact is on the site.
-
+`motion/how-it-works.html` (one clock, `window.seek`, `?render`, `?fmt=reel`, `?loop=quote|trust`),
+rebuilt by `motion/src/export.sh`. 34.5 s at 30 fps, five voice lines: hook title, the real home
+page, the real quote panel with the three steps, the real "why" section with four facts, the phone
+with the Text button ringed in gold, and it ends on the Spring end card: logo, "A cleaner home, with
+the owners just a text away.", "Get a free quote", "Call or text 678-334-9143" and "Serving metro
+Atlanta". The re-cut (revision 3) dropped the example-price line and scene, re-voiced lines 3 and 5
+with the same voice ("Tell us about your home, and Cassius and Jarlene text you a free quote."; "Ask
+for your free quote, and it goes straight to Cassius and Jarlene by text.") and kept lines 1, 2 and 4
+as recorded. No Afritech card or branding: this is Spring's own video (Andrew, 5 Dec 2026). Every
+screen is a capture of this website; every fact is on the site.

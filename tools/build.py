@@ -2,12 +2,12 @@
 """Writes every page of the Spring Cleaning Services site.
 
 The finished pages are plain HTML and are committed, so GitHub Pages needs no
-build step. Run this script only when the shared header, footer or estimate
+build step. Run this script only when the shared header, footer or quote
 panel changes, or after editing siteUrl/basePath in data/site.json:
 
     python3 tools/build.py
 
-Owner details (prices, FAQs, areas, hours, links) do not need a rebuild: the
+Owner details (FAQs, areas, hours, links, photos) do not need a rebuild: the
 pages read data/site.json when they load. The pre-rendered copies written here
 are for search engines and visitors without JavaScript.
 """
@@ -15,33 +15,12 @@ import json, math, html, os, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(os.path.join(ROOT, "data", "site.json"), encoding="utf-8"))
-B, P = S["business"], S["pricing"]
+B, Q = S["business"], S["quote"]
 SITE_URL = S["site"]["siteUrl"].rstrip("/") + "/"
 BASE = S["site"]["basePath"]
 PHONE, TEL = B["phoneDisplay"], B["phoneE164"]
-ASSET_VER = "4"
+ASSET_VER = "5"
 e = html.escape
-EX = S.get("examplePhotos") if (S.get("examplePhotos") or {}).get("show") else None
-
-
-# ---------- pricing (mirror of assets/js/estimate.js) ----------
-def r5(x):
-    step = P["roundTo"]
-    return int(math.floor(x / step + 0.5) * step)
-
-def core(t, beds, baths, size="s1"):
-    f = next(s["factor"] for s in P["sizes"] if s["id"] == size)
-    return (P["base"] + P["perBedroom"] * beds + P["perBathroom"] * baths) * P["typeMultiplier"][t] * f
-
-def disc(fid):
-    return next(f["discount"] for f in P["frequencies"] if f["id"] == fid)
-
-FROM = {
-    "regular": min(r5(core("regular", 1, 1) * (1 - f["discount"])) for f in P["frequencies"]),
-    "deep": r5(core("deep", 1, 1)),
-    "move": r5(core("move", 1, 1)),
-}
-PLAN = {f: r5(core("regular", 3, 2) * (1 - disc(f))) for f in ("weekly", "biweekly", "monthly")}
 
 
 # ---------- icons ----------
@@ -109,7 +88,7 @@ def head(page, R, abs_base=None):
 <title>{e(page["title"])}</title>
 <meta name="description" content="{e(page["desc"])}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#2f5f8a">
+<meta name="theme-color" content="#faf5ec">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spring Cleaning Services">
 <meta property="og:title" content="{e(page["title"])}">
@@ -124,7 +103,7 @@ def head(page, R, abs_base=None):
 <link rel="icon" href="{rp}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&family=Dancing+Script:wght@600&display=swap">
 <link rel="stylesheet" href="{rp}assets/css/site.css?v={ASSET_VER}">
 <script type="application/ld+json" id="ld-business">{ld}</script>
 </head>
@@ -141,10 +120,9 @@ def jsonld():
         "telephone": TEL,
         "image": SITE_URL + "assets/img/og.png",
         "logo": SITE_URL + "assets/img/logo.png",
-        "description": "Owner-run home and office cleaning in Atlanta and metro Atlanta. See your price in 60 seconds, then send it to the owners by text.",
+        "description": "Owner-run home and office cleaning in Atlanta and metro Atlanta. Ask for a free quote and the owners reply by text.",
         "address": {"@type": "PostalAddress", "addressLocality": B["addressLocality"], "addressRegion": B["addressRegion"], "addressCountry": B["addressCountry"]},
         "areaServed": [{"@type": "City", "name": "Atlanta"}] + [{"@type": "City", "name": c} for c in S["serviceAreas"]["cities"]],
-        "priceRange": f"From ${FROM['regular']}",
         "founder": [{"@type": "Person", "name": "Cassius"}, {"@type": "Person", "name": "Jarlene"}],
     }
     if B.get("email"):
@@ -173,16 +151,13 @@ def header(R, active):
     icons = {"recurring": "calendar", "deep": "sparkle", "move": "box", "commercial": "building"}
     def mega_item(s):
         cur = ' aria-current="page"' if active == s["id"] else ""
-        price = (f'From <strong>${FROM[s["type"]]}</strong>{" a visit" if s["type"] == "regular" else ""}'
-                 if s["type"] else "Priced for your space")
         return (f'<li><a href="{R}{s["url"]}"{cur}><span class="mega-ic" aria-hidden="true">{icon(icons[s["id"]],24)}</span>'
                 f'<span class="mega-txt"><span class="mega-t">{e(s["title"])}</span>'
-                f'<span class="mega-d">{e(s["bullets"][0 if s["id"] == "commercial" else 1])}</span>'
-                f'<span class="mega-p">{price}</span></span></a></li>')
+                f'<span class="mega-d">{e(s["bullets"][0 if s["id"] in ("commercial", "recurring") else 1])}</span></span></a></li>')
     svc = "".join(mega_item(s) for s in S["services"])
     svc = (f'<div class="mega-wrap"><ul class="mega-list">{svc}</ul>'
-           f'<div class="mega-foot"><p>Not sure which you need? See your price in 60 seconds.</p>'
-           f'<a class="btn btn-primary" href="#estimate" data-open-estimate data-event="estimate_start">Get my estimate</a></div></div>')
+           f'<div class="mega-foot"><p>Not sure which you need? Tell us about your home and the owners text you a free quote.</p>'
+           f'<a class="btn btn-primary" href="#quote" data-open-quote data-event="quote_start">Get a free quote</a></div></div>')
     return f"""<header class="hdr" data-header>
   <div class="wrap hdr-in">
     {logo(R)}
@@ -199,18 +174,18 @@ def header(R, active):
         <li><a href="{R}index.html#contact">Contact</a></li>
       </ul>
       <div class="nav-mobile-cta">
-        <a class="btn btn-primary btn-block" href="#estimate" data-open-estimate data-event="estimate_start">Get my estimate</a>
+        <a class="btn btn-primary btn-block" href="#quote" data-open-quote data-event="quote_start">Get a free quote</a>
         <a class="btn btn-ghost btn-block" href="tel:{TEL}" data-event="call_click">{icon("phone",18)} Call {PHONE}</a>
       </div>
     </nav>
-    <a class="btn btn-primary hdr-cta" href="#estimate" data-open-estimate data-event="estimate_start">Get my estimate</a>
+    <a class="btn btn-primary hdr-cta" href="#quote" data-open-quote data-event="quote_start">Get a free quote</a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">{icon("menu",26)}</button>
   </div>
 </header>"""
 
 def mobilebar():
     return f"""<nav class="mbar" aria-label="Quick actions">
-  <a href="#estimate" data-open-estimate data-event="estimate_start">{icon("sparkle",22)}<span>Estimate</span></a>
+  <a href="#quote" data-open-quote data-event="quote_start">{icon("sparkle",22)}<span>Free quote</span></a>
   <a href="tel:{TEL}" data-event="call_click">{icon("phone",22)}<span>Call</span></a>
   <a href="sms:{TEL}" data-event="text_click">{icon("chat",22)}<span>Text</span></a>
 </nav>"""
@@ -232,7 +207,7 @@ def footer(R):
         <li><a href="{R}about.html">About Cassius &amp; Jarlene</a></li>
         <li><a href="{R}service-areas.html">Service areas</a></li>
         <li><a href="{R}faq.html">FAQ</a></li>
-        <li><a href="#estimate" data-open-estimate data-event="estimate_start">Get my estimate</a></li>
+        <li><a href="#quote" data-open-quote data-event="quote_start">Get a free quote</a></li>
       </ul>
     </div>
     <div>
@@ -260,33 +235,30 @@ def footer(R):
 def opt(items):
     return "".join(f'<option value="{e(v)}">{e(l)}</option>' for v, l in items)
 
-def estimate_panel():
-    sizes = opt([(s["id"], s["label"]) for s in P["sizes"]])
-    freqs = ""
-    for f in P["frequencies"]:
-        save = f' <span class="chip-save">save {int(f["discount"]*100)}%</span>' if f["discount"] else ""
-        chk = " checked" if f["id"] == "biweekly" else ""
-        freqs += (f'<label class="opt"><input type="radio" name="freq" value="{f["id"]}"{chk}>'
-                  f'<span>{e(f["label"])}{save}</span></label>')
+def quote_panel():
+    sizes = opt([(s["id"], s["label"]) for s in Q["sizes"]])
+    freqs = "".join(
+        f'<label class="opt"><input type="radio" name="freq" value="{f["id"]}"{" checked" if f["id"] == "biweekly" else ""}>'
+        f'<span>{e(f["label"])}</span></label>' for f in Q["frequencies"])
     adds = "".join(
-        f'<label class="opt opt-check"><input type="checkbox" name="addons" value="{a["id"]}">'
-        f'<span>{e(a["label"])} <b>· ${a["price"]}</b></span></label>' for a in P["addons"])
+        f'<label class="opt opt-check"><input type="checkbox" name="addons" value="{a["id"]}"><span>{e(a["label"])}</span></label>'
+        for a in Q["addons"])
     return f"""<div class="est-scrim" data-est-scrim hidden></div>
-<section class="est" id="estimate" role="dialog" aria-modal="true" aria-labelledby="est-title" hidden tabindex="-1">
+<section class="est" id="quote" role="dialog" aria-modal="true" aria-labelledby="est-title" hidden tabindex="-1">
   <form class="est-form" novalidate data-est-form>
     <div class="est-head">
       <div>
         <p class="est-step" data-est-steplabel>Step 1 of 3 · Your home</p>
-        <h2 id="est-title" tabindex="-1">Your estimate in 60 seconds</h2>
+        <h2 id="est-title" tabindex="-1">Your free quote</h2>
       </div>
-      <button class="est-close" type="button" data-est-close aria-label="Close estimate">{icon("close",24)}</button>
+      <button class="est-close" type="button" data-est-close aria-label="Close the quote form">{icon("close",24)}</button>
     </div>
     <ol class="est-progress" aria-hidden="true"><li class="on"></li><li></li><li></li></ol>
 
     <div class="est-body">
       <fieldset class="est-pane" data-step="1">
         <legend class="sr-only">Step 1 of 3: Your home</legend>
-        <p class="est-intro">Change anything and the estimate updates. Your contact details are only needed when you want to book.</p>
+        <p class="est-intro">Tell us about your home. Cassius or Jarlene read every request and text you a quote.</p>
         <div class="field">
           <label for="e-zip">Your ZIP code</label>
           <input id="e-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{{5}}" required aria-describedby="e-zip-msg e-zip-err">
@@ -364,7 +336,7 @@ def estimate_panel():
           <label for="e-company">Company website</label>
           <input id="e-company" name="company_website" tabindex="-1" autocomplete="off">
         </div>
-        <label class="opt opt-check opt-wide" id="e-consent-wrap"><input type="checkbox" name="consent" id="e-consent" required aria-describedby="e-consent-err"><span>Cassius or Jarlene may text or call me about this estimate</span></label>
+        <label class="opt opt-check opt-wide" id="e-consent-wrap"><input type="checkbox" name="consent" id="e-consent" required aria-describedby="e-consent-err"><span>Cassius or Jarlene may text or call me about this request</span></label>
         <p class="err" id="e-consent-err" hidden>Tick the box so we can reply to you.</p>
       </fieldset>
 
@@ -376,24 +348,18 @@ def estimate_panel():
     </div>
 
     <div class="est-foot">
-      <div class="est-price" aria-live="polite" aria-atomic="true">
-        <p class="est-price-label" data-est-label>Every 2 weeks, per visit</p>
-        <p class="est-price-num" data-est-price>$200</p>
-        <p class="est-price-note" data-est-note>You save $35 a visit</p>
-      </div>
       <div class="est-actions">
         <button class="btn btn-ghost" type="button" data-est-back hidden>Back</button>
         <button class="btn btn-primary" type="button" data-est-next>Next: your details</button>
-        <button class="btn btn-primary" type="submit" data-est-send hidden data-event="form_submit">Send my estimate to the owners</button>
+        <button class="btn btn-primary" type="submit" data-est-send hidden data-event="form_submit">Send my quote request</button>
       </div>
-      <p class="est-fine">Estimate for a home in normal condition with regular access. We confirm the final price before your first clean, and nothing is charged until you agree.</p>
+      <p class="est-fine">Free and with no obligation. The owners confirm your quote by text, and nothing is charged until you agree.</p>
     </div>
   </form>
 </section>"""
 
 def scripts(R):
-    return f"""<script src="{R}assets/js/estimate.js?v={ASSET_VER}" defer></script>
-<script src="{R}assets/js/motion.js?v={ASSET_VER}" defer></script>
+    return f"""<script src="{R}assets/js/motion.js?v={ASSET_VER}" defer></script>
 <script src="{R}assets/js/site.js?v={ASSET_VER}" defer></script>"""
 
 def page_html(page, body):
@@ -402,46 +368,27 @@ def page_html(page, body):
     rr = abs_base if abs_base else R
     return (head(page, R, abs_base) + topbar() + "\n" + header(rr, page.get("active")) +
             f'\n<main id="main">\n{body}\n</main>\n' + footer(rr) + "\n" + mobilebar() + "\n" +
-            estimate_panel() + "\n" + scripts(rr) + "\n</body>\n</html>\n")
+            quote_panel() + "\n" + scripts(rr) + "\n</body>\n</html>\n")
 
 
 # ---------- reusable sections ----------
-def cta_buttons(primary_label="Get my estimate", light=False):
+def cta_buttons(primary_label="Get a free quote", light=False, attrs=""):
     ghost = "btn-ghost-light" if light else "btn-ghost"
-    return (f'<div class="btns"><a class="btn btn-primary btn-lg" href="#estimate" data-open-estimate data-event="estimate_start">{primary_label}</a>'
+    return (f'<div class="btns"><a class="btn btn-primary btn-lg" href="#quote" data-open-quote{attrs} data-event="quote_start">{primary_label}</a>'
             f'<a class="btn {ghost} btn-lg" href="tel:{TEL}" data-event="call_click">{icon("phone",20)} Call {PHONE}</a></div>')
 
-def example_owners(R, hero=False):
-    if not EX or S["owners"].get("photo") or not EX.get("owners"):
-        return ""
-    o = EX["owners"]
-    load = ' fetchpriority="high"' if hero else ' loading="lazy"'
-    return (f'<img class="ex-img" data-example src="{R}{e(o["file"])}" width="{o["width"]}" height="{o["height"]}"{load} decoding="async" '
-            f'alt="Example photo: a cleaning team in matching uniforms in a bright living room">'
-            f'<span class="ex-badge" data-example>Example photo · not our team</span>')
-
-def example_service(R, sid):
-    f = EX and not next((s for s in S["services"] if s["id"] == sid), {}).get("photo") and (EX.get("services") or {}).get(sid)
-    if not f:
-        return ""
-    return (f'<img class="ex-img" data-example src="{R}{e(f)}" width="640" height="420" loading="lazy" decoding="async" alt="">'
-            f'<span class="ex-badge" data-example>Example photo</span>')
-
 def owners_visual(R, cls="owners-visual", hero=False):
-    return f"""<figure class="{cls}" data-owners-photo>
-  <div class="ov-art">{example_owners(R, hero)}
-    <svg viewBox="0 0 400 480" width="400" height="480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="ovg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d74a6"/><stop offset="1" stop-color="#21486c"/></linearGradient></defs>
-      <rect width="400" height="480" fill="url(#ovg)"/>
-      <circle cx="320" cy="90" r="120" fill="#fff" opacity=".06"/>
-      <circle cx="60" cy="420" r="140" fill="#fff" opacity=".05"/>
-      <path d="M95 250 200 165l105 85" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M125 232v118h150V232" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round"/>
-      <path d="M200 252c3.5 23 14 33.5 37 37-23 3.5-33.5 14-37 37-3.5-23-14-33.5-37-37 23-3.5 33.5-14 37-37z" fill="#f2c94c"/>
-      <path d="M300 140c2 12 7.5 17.5 19.5 19.5-12 2-17.5 7.5-19.5 19.5-2-12-7.5-17.5-19.5-19.5 12-2 17.5-7.5 19.5-19.5z" fill="#f2c94c"/>
-      <circle cx="110" cy="150" r="7" fill="#f2c94c"/>
-    </svg>
-  </div>
+    """The owners' photo in a soft round frame. Hidden until data/site.json owners.photo names a file."""
+    o = S["owners"]
+    if o.get("photo"):
+        load = ' fetchpriority="high"' if hero else ' loading="lazy"'
+        img = (f'<img src="{R}{e(o["photo"])}" width="{o.get("photoWidth", 960)}" height="{o.get("photoHeight", 1200)}"{load} '
+               f'decoding="async" alt="{e(o.get("photoAlt") or "Cassius and Jarlene")}">')
+        hide = ""
+    else:
+        img, hide = "", " hidden"
+    return f"""<figure class="{cls}" data-owners-photo{hide}>
+  <div class="ov-art">{img}</div>
   <figcaption class="ov-cap"><strong>Cassius &amp; Jarlene</strong><span>Owners · 10+ years cleaning Atlanta</span></figcaption>
 </figure>"""
 
@@ -449,15 +396,14 @@ def service_cards(R):
     out = []
     icons = {"recurring": "calendar", "deep": "sparkle", "move": "box", "commercial": "building"}
     for s in S["services"]:
-        price = (f'<p class="card-price">From <strong data-from="{s["type"]}">${FROM[s["type"]]}</strong>'
-                 f'{" a visit" if s["type"] == "regular" else ""}</p>') if s["type"] else '<p class="card-price">Priced for your space</p>'
         bullets = "".join(f"<li>{icon('check',18)}<span>{e(b)}</span></li>" for b in s["bullets"])
+        photo = (f'<img src="{R}{e(s["photo"])}" width="640" height="480" loading="lazy" decoding="async" alt="">' if s.get("photo") else "")
         out.append(f"""<article class="card svc-card reveal" data-service="{s["id"]}">
-  <div class="card-photo" data-service-photo="{s["id"]}"><span class="card-photo-ic">{icon(icons[s["id"]],40)}</span>{example_service(R, s["id"])}</div>
+  <div class="card-photo" data-service-photo="{s["id"]}"{"" if photo else " hidden"}>{photo}</div>
   <div class="card-body">
+    <span class="svc-ic" aria-hidden="true">{icon(icons[s["id"]],28)}</span>
     <h3>{e(s["title"])}</h3>
     <ul class="ticks" data-service-bullets="{s["id"]}">{bullets}</ul>
-    {price}
     <a class="link-arrow" href="{R}{s["url"]}">Learn more<span class="sr-only"> about {e(s["title"].lower())}</span> {icon("arrow",18)}</a>
   </div>
 </article>""")
@@ -467,7 +413,7 @@ def why_blocks():
     items = [
         ("people", "Owner-run", "Cassius and Jarlene run every booking. Your texts reach one of them, not a call center."),
         ("calendar", "10+ years", "More than 10 years cleaning homes and offices across metro Atlanta."),
-        ("tag", "Prices in the open", "See your estimate before you share a single contact detail."),
+        ("chat", "A quote by text", "Tell us about your home and the owners text you a free quote, with no call center in between."),
         ("refresh", "Free re-clean", "Missed something? Tell us within 24 hours and we come back at no charge."),
         ("shield", "Background-checked team", "The people in your home are checked, and we are insured."),
         ("unlock", "No contracts", "No membership and no sign-up fee. Change or stop any time."),
@@ -475,34 +421,28 @@ def why_blocks():
     return "".join(f'<div class="why reveal"><span class="why-ic">{icon(i,28)}</span><h3>{t}</h3><p>{d}</p></div>' for i, t, d in items)
 
 def plans_section():
+    blurbs = {"weekly": "A visit every week, for homes that need a steady hand.",
+              "biweekly": "A visit every other week, the schedule most of our clients choose.",
+              "monthly": "A visit once a month to keep on top of things."}
     cards = ""
     for fid, label in (("weekly", "Weekly"), ("biweekly", "Every 2 weeks"), ("monthly", "Monthly")):
-        d = int(disc(fid) * 100)
         pop = fid == "biweekly"
         tag = '<span class="plan-tag">Most popular</span>' if pop else ""
-        cards += f"""<article class="plan reveal{' plan-pop' if pop else ''}" id="plan-{fid}" data-plan-card="{fid}" aria-labelledby="plan-{fid}-h">
+        cards += f"""<article class="plan reveal{' plan-pop' if pop else ''}" id="plan-{fid}" aria-labelledby="plan-{fid}-h">
   {tag}
   <h3 id="plan-{fid}-h">{label}</h3>
-  <p class="plan-save">Save {d}% every visit</p>
-  <p class="plan-price"><strong data-plan="{fid}">${PLAN[fid]}</strong><span> a visit</span></p>
-  <p class="plan-note">Typical 3-bedroom, 2-bathroom home</p>
-  <a class="btn {'btn-primary' if pop else 'btn-ghost'} btn-block" href="#estimate" data-open-estimate data-freq="{fid}" data-event="estimate_start">Get started</a>
+  <p class="plan-note">{blurbs[fid]}</p>
+  <a class="btn {'btn-primary' if pop else 'btn-ghost'} btn-block" href="#quote" data-open-quote data-freq="{fid}" data-event="quote_start">Get a free quote<span class="sr-only"> for {label.lower()} cleaning</span></a>
 </article>"""
     return f"""<section class="sec sec-tint" id="plans" aria-labelledby="plans-h">
   <div class="wrap">
     <div class="sec-head reveal">
       <p class="eyebrow">Recurring plans</p>
-      <h2 id="plans-h">The more often we come, the less each visit costs</h2>
-      <p>Prices for a typical 3-bedroom, 2-bathroom home. Your own estimate takes 60 seconds.</p>
-    </div>
-    <div class="plan-tabs" role="tablist" aria-label="Choose how often" data-plan-tabs hidden>
-      <button type="button" role="tab" id="tab-weekly" aria-controls="plan-weekly" aria-selected="false" tabindex="-1" data-tab="weekly">Weekly</button>
-      <button type="button" role="tab" id="tab-biweekly" aria-controls="plan-biweekly" aria-selected="true" data-tab="biweekly">Every 2 weeks</button>
-      <button type="button" role="tab" id="tab-monthly" aria-controls="plan-monthly" aria-selected="false" tabindex="-1" data-tab="monthly">Monthly</button>
-      <span class="plan-tabs-ink" aria-hidden="true"></span>
+      <h2 id="plans-h">Choose how often we come</h2>
+      <p>We keep notes on what matters in your home, so each visit starts where the last one finished. Pick a schedule and the owners text you a free quote.</p>
     </div>
     <div class="plans">{cards}</div>
-    <p class="fine center">Your first clean is priced separately, because it takes longer. No contracts: change or pause by text.</p>
+    <p class="fine center">No contracts: change or pause your schedule by text.</p>
   </div>
 </section>"""
 
@@ -516,7 +456,7 @@ def pollen_section():
       <p class="eyebrow eyebrow-gold">{icon("leaf",18)} Spring 2027</p>
       <h2 id="pollen-h">Atlanta pollen season: book your spring reset</h2>
       <p>Tree pollen usually peaks from mid-March to mid-April and settles on every sill, vent and screen. Our pollen detail gets it out of your home before allergy season gets going.</p>
-      <a class="btn btn-primary" href="#estimate" data-open-estimate data-addon="pollen" data-event="estimate_start">Estimate my pollen clean</a>
+      <a class="btn btn-primary" href="#quote" data-open-quote data-addon="pollen" data-event="quote_start">Get a free pollen-clean quote</a>
     </div>
     <ul class="ticks pollen-list">{li}</ul>
   </div>
@@ -581,7 +521,7 @@ def closing_cta():
   <div class="wrap closing-in reveal">
     <h2 id="close-h">Ready for a spotless home?</h2>
     {cta_buttons(light=True)}
-    <p class="closing-line">No card needed · Estimate in 60 seconds · The owners reply by text</p>
+    <p class="closing-line">Free quote · No card needed · The owners reply by text</p>
   </div>
 </section>"""
 
@@ -624,10 +564,9 @@ def breadcrumbs(R, trail):
 FILM_SCRIPT = [
     "Need a cleaner you can actually reach?",
     "Spring Cleaning Services is owner-run home and office cleaning across metro Atlanta.",
-    "Tell us about your home, and your estimate is ready in about sixty seconds.",
-    "For example, a three-bedroom, two-bathroom home cleaned every two weeks is two hundred dollars a visit.",
+    "Tell us about your home, and Cassius and Jarlene text you a free quote.",
     "We are insured, the team is background-checked, there are no contracts, and if we miss anything, the re-clean is free.",
-    "Get your estimate, and send it straight to Cassius and Jarlene by text.",
+    "Ask for your free quote, and it goes straight to Cassius and Jarlene by text.",
 ]
 
 def film_section():
@@ -635,15 +574,15 @@ def film_section():
     return f"""<section class="sec" id="how-it-works" aria-labelledby="film-h">
   <div class="wrap film">
     <div class="film-frame reveal" data-film>
-      <video preload="none" playsinline poster="assets/video/how-it-works-poster.jpg" width="1920" height="1080" aria-label="How Spring Cleaning Services works, a 41-second video">
+      <video preload="none" playsinline poster="assets/video/how-it-works-poster.jpg" width="1920" height="1080" aria-label="How Spring Cleaning Services works, a FILMLEN-second video">
         <source src="assets/video/how-it-works.mp4" type="video/mp4">
       </video>
-      <button class="film-play" type="button" data-film-play><span class="pill"><span class="dot">{icon("play",26)}</span><span>Watch: how it works (41 s)</span></span></button>
+      <button class="film-play" type="button" data-film-play><span class="pill"><span class="dot">{icon("play",26)}</span><span>Watch: how it works (FILMLEN s)</span></span></button>
     </div>
     <div class="sec-head film-copy reveal">
       <p class="eyebrow">How it works</p>
-      <h2 id="film-h">From your home's details to a price, then a text to the owners</h2>
-      <p>Captions are on the video, so it works with the sound off. The price shown is an example for a typical 3-bedroom, 2-bathroom home.</p>
+      <h2 id="film-h">Tell us about your home, and the owners text you a free quote</h2>
+      <p>Captions are on the video, so it works with the sound off.</p>
       <details class="film-transcript"><summary>Read the transcript</summary>{lines}</details>
     </div>
   </div>
@@ -652,29 +591,36 @@ def film_section():
 def home():
     R = ""
     chips = "".join(f'<li>{icon(i,18)}<span>{t}</span></li>' for i, t in (("shield", "Insured"), ("people", "Owner-run"), ("refresh", "Free re-clean")))
+    steps = "".join(f'<li><span class="num">{i+1}</span><span>{t}</span></li>' for i, t in enumerate(
+        ["Tell us about your home", "Cassius or Jarlene text you a free quote", "Come home to clean"]))
     stats = """<div class="wrap stats reveal">
   <div><strong data-count>10+</strong><span>years cleaning Atlanta homes and offices</span></div>
   <div><strong data-count>2</strong><span>owners who answer your texts themselves</span></div>
   <div><strong>Free</strong><span>re-clean: tell us within 24 hours and we come back</span></div>
-  <div><strong>$0</strong><span>sign-up: no contracts and no membership fees</span></div>
+  <div><strong>No</strong><span>contracts, membership or sign-up fees</span></div>
 </div>"""
     body = f"""<section class="hero" aria-labelledby="hero-h">
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="eyebrow">{icon("pin",18)} Serving Metro Atlanta</p>
-      <h1 id="hero-h" class="mt"><span class="mt-ghost" aria-hidden="true">A cleaner home, with the owners just a text away.</span><span class="mt-fill">A cleaner home, with the owners just a text away.</span><span class="mt-edge" aria-hidden="true"></span></h1>
-      <p class="lead">For more than 10 years, Cassius and Jarlene have cleaned homes and offices across metro Atlanta. See your estimate in 60 seconds, then send it straight to them. No call center, no membership, and a free re-clean if we miss anything.</p>
+      <p class="eyebrow">{icon("pin",18)} Serving metro Atlanta</p>
+      <h1 id="hero-h"><span class="hl">A cleaner home, with the owners</span> <span class="script">just a text away.</span></h1>
+      <p class="lead">For more than 10 years, Cassius and Jarlene have cleaned homes and offices across metro Atlanta. Tell us about your home and they text you a free quote. No call center, no membership, and a free re-clean if we miss anything.</p>
       {cta_buttons()}
       <ul class="chips">{chips}</ul>
     </div>
-    <div class="hero-visual">{owners_visual(R, hero=True)}
-      <div class="hero-float"><span>Every 2 weeks, 3 bed / 2 bath</span><strong data-plan="biweekly">${PLAN["biweekly"]}</strong><span>a visit</span></div>
+    <div class="hero-visual">
+      {owners_visual(R, "owners-visual owners-visual-hero", hero=True)}
+      <div class="glass hero-card">
+        <p class="hero-card-h">How it works</p>
+        <ol class="hero-steps">{steps}</ol>
+        <a class="btn btn-primary btn-block" href="#quote" data-open-quote data-event="quote_start">Start my free quote</a>
+        <p class="hero-card-fine">Or text <a href="sms:{TEL}" data-event="text_click">{PHONE}</a></p>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="strip" data-strip hidden aria-label="Photos of our work">
-  <p class="strip-note" data-strip-note hidden>Example photos. Our own work photos are coming soon.</p>
   <div class="strip-viewport"><ul class="strip-track" data-strip-track></ul></div>
   <button class="strip-toggle" type="button" data-strip-toggle aria-pressed="false">{icon("pause",18)}<span>Pause photos</span></button>
 </section>
@@ -683,8 +629,8 @@ def home():
   <div class="wrap">
     <div class="sec-head reveal">
       <p class="eyebrow">What we clean</p>
-      <h2 id="svc-h">Four services, priced in the open</h2>
-      <p>Starting prices match the estimate tool, so the number you see is the number we work from.</p>
+      <h2 id="svc-h">Four ways we can help</h2>
+      <p>Homes on a schedule, deep cleans, moves and offices across metro Atlanta. Every quote is free and comes by text from the owners.</p>
     </div>
     <div class="cards cards-4">{service_cards(R)}</div>
   </div>
@@ -707,14 +653,14 @@ def home():
 </section>
 
 <section class="sec" id="owners" aria-labelledby="owners-h">
-  <div class="wrap owners reveal">
+  <div class="wrap owners{'' if S['owners'].get('photo') else ' no-photo'} reveal" data-owners-wrap>
     {owners_visual(R, "owners-visual owners-visual-sm")}
-    <div>
+    <div class="glass owners-copy">
       <p class="eyebrow">Meet the owners</p>
       <h2 id="owners-h">Meet Cassius &amp; Jarlene</h2>
       <div data-owners-story>{"".join(f"<p>{e(p)}</p>" for p in S["owners"]["story"])}</div>
       <blockquote class="pull" data-owners-quote hidden><p></p><cite>Cassius &amp; Jarlene</cite></blockquote>
-      <div class="btns"><a class="btn btn-primary" href="#estimate" data-open-estimate data-event="estimate_start">Get my estimate</a><a class="btn btn-ghost" href="about.html">About us</a></div>
+      <div class="btns"><a class="btn btn-primary" href="#quote" data-open-quote data-event="quote_start">Get a free quote</a><a class="btn btn-ghost" href="about.html">About us</a></div>
     </div>
   </div>
 </section>
@@ -740,8 +686,8 @@ def home():
 
 def about():
     R = ""
-    steps = [("Get your estimate", "Use the estimate tool. It takes under a minute."),
-             ("We confirm by text", "We confirm your price and a day that suits you."),
+    steps = [("Ask for a free quote", "Tell us about your home in the quote form. It takes about a minute."),
+             ("We text you a quote", "Cassius or Jarlene text you your quote and a day that suits you."),
              ("Come home to clean", "Anything missed? Text us within 24 hours and we come back.")]
     st = "".join(f'<li class="reveal"><span class="num">{i+1}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(steps))
     promise = ["Text 678-334-9143 within 24 hours of your clean, with a photo if you can.",
@@ -750,7 +696,7 @@ def about():
     pr = "".join(f"<li>{p}</li>" for p in promise)
     return f"""{breadcrumbs(R, [("About", None)])}
 <section class="phero">
-  <div class="wrap owners owners-hero">
+  <div class="wrap owners owners-hero{'' if S['owners'].get('photo') else ' no-photo'}" data-owners-wrap>
     {owners_visual(R, hero=True)}
     <div>
       <p class="eyebrow">About us</p>
@@ -786,11 +732,11 @@ SERVICE_PAGES = {
     "recurring": {
         "file": "services/recurring.html", "slug": "recurring",
         "title": "Recurring House Cleaning in Atlanta | Spring Cleaning Services",
-        "desc": f"Weekly, every-2-weeks or monthly house cleaning in metro Atlanta from ${FROM['regular']} a visit. Owner-run, insured, no contracts. See your price in 60 seconds.",
+        "desc": "Weekly, every-2-weeks or monthly house cleaning in metro Atlanta. Owner-run, insured, no contracts. Ask for a free quote and the owners reply by text.",
         "h1": "Recurring house cleaning",
-        "lead": "A clean home on a schedule that suits you, weekly, every 2 weeks or monthly, run by the owners themselves. The more often we come, the less each visit costs.",
+        "lead": "A clean home on a schedule that suits you, weekly, every 2 weeks or monthly, run by the owners themselves. Tell us how often you'd like us and we text you a free quote.",
         "type": "regular", "freq": "biweekly",
-        "points": ["Weekly visits save 20%, every 2 weeks saves 15%, and monthly saves 10%",
+        "points": ["Weekly, every 2 weeks or monthly, on a schedule that suits you",
                    "We keep notes on what matters in your home, so each visit starts where the last one finished",
                    "We bring our own supplies and equipment; tell us if you'd like us to use your products",
                    "No contracts and no membership fees: change or pause by text"],
@@ -798,21 +744,21 @@ SERVICE_PAGES = {
     "deep": {
         "file": "services/deep-cleaning.html", "slug": "deep",
         "title": "Deep Cleaning in Atlanta | Spring Cleaning Services",
-        "desc": f"Deep house cleaning in metro Atlanta from ${FROM['deep']}. Everything in a regular clean plus extra detail. Owner-run, insured, free re-clean.",
+        "desc": "Deep house cleaning in metro Atlanta: everything in a regular clean plus extra detail. Owner-run, insured, free re-clean. Ask for a free quote.",
         "h1": "Deep cleaning",
         "lead": "Everything in a regular clean, plus the detail a home builds up over months. A good first clean with us, or a spring reset before pollen season.",
         "type": "deep", "freq": "once",
         "points": ["Everything in a regular clean, plus extra detail",
-                   "Add inside the oven ($35), inside the fridge ($35), inside windows ($45) or a pollen detail ($40)",
+                   "Add inside the oven, inside the fridge, inside windows or a pollen detail",
                    "We bring our own supplies and equipment",
                    "Free re-clean if you tell us within 24 hours that we missed something"],
     },
     "move": {
         "file": "services/move-in-move-out.html", "slug": "move",
         "title": "Move-In and Move-Out Cleaning in Atlanta | Spring Cleaning Services",
-        "desc": f"Move-in and move-out cleaning in metro Atlanta from ${FROM['move']}. Price confirmed before we start, nothing charged until you agree.",
+        "desc": "Move-in and move-out cleaning in metro Atlanta. Free quote by text, confirmed before we start, and nothing charged until you agree.",
         "h1": "Move-in / move-out cleaning",
-        "lead": "Hand over the keys, or move into a home that is ready for you. We confirm the price with you before we start, and nothing is charged until you agree.",
+        "lead": "Hand over the keys, or move into a home that is ready for you. We text you a free quote and confirm it before we start, and nothing is charged until you agree.",
         "type": "move", "freq": "once",
         "points": ["Everything in a regular clean, plus extra detail",
                    "Add inside the oven, fridge or windows, the parts most often left behind",
@@ -827,8 +773,6 @@ def service_page(key):
     pts = "".join(f"<li>{icon('check',20)}<span>{e(p)}</span></li>" for p in sp["points"])
     others = "".join(
         f'<a class="other" href="{R}{s["url"]}">{e(s["title"])} {icon("arrow",18)}</a>' for s in S["services"] if s["id"] != key)
-    from_line = (f'<p class="from-big">From <strong data-from="{sp["type"]}">${FROM[sp["type"]]}</strong>'
-                 f'{" a visit" if sp["type"] == "regular" else ""}</p>')
     plans = plans_section() if key == "recurring" else ""
     pollen = pollen_section() if key == "deep" else ""
     return f"""{breadcrumbs(R, [("Services", None), (sp["h1"].capitalize(), None)])}
@@ -837,8 +781,7 @@ def service_page(key):
     <p class="eyebrow">Serving metro Atlanta</p>
     <h1>{e(sp["h1"])}</h1>
     <p class="lead">{e(sp["lead"])}</p>
-    {from_line}
-    <div class="btns"><a class="btn btn-primary btn-lg" href="#estimate" data-open-estimate data-type="{sp["type"]}" data-freq="{sp["freq"]}" data-event="estimate_start">Get my estimate</a><a class="btn btn-ghost btn-lg" href="tel:{TEL}" data-event="call_click">{icon("phone",20)} Call {PHONE}</a></div>
+    {cta_buttons(attrs=f' data-type="{sp["type"]}" data-freq="{sp["freq"]}"')}
   </div>
 </section>
 <section class="sec sec-tint" aria-labelledby="inc-h">
@@ -847,11 +790,11 @@ def service_page(key):
       <h2 id="inc-h">What you get</h2>
       <ul class="ticks ticks-lg">{pts}</ul>
     </div>
-    <aside class="note-card">
+    <aside class="note-card glass">
       <h3>Not included</h3>
       <p data-not-included>{e(S["notIncluded"])}</p>
-      <h3>How pricing works</h3>
-      <p>Your estimate uses your bedrooms, bathrooms, home size and extras. We confirm the final price before your first clean.</p>
+      <h3>How quotes work</h3>
+      <p>Tell us your bedrooms, bathrooms, home size and any extras. Cassius or Jarlene text you a free quote and confirm it before your first clean.</p>
     </aside>
   </div>
 </section>
@@ -886,9 +829,9 @@ def commercial():
     <div class="reveal">
       <h2 id="biz-inc">What we take care of</h2>
       <ul class="ticks ticks-lg">{li}</ul>
-      <p>Every space is different, so office cleaning is priced for your space and schedule. Send the short form and we'll reply by text.</p>
+      <p>Every space is different, so we quote each office for its space and schedule. Send the short form and we'll text you a free quote.</p>
     </div>
-    <form class="card office-form" id="office-quote" data-office-form novalidate aria-labelledby="oq-h">
+    <form class="card glass office-form" id="office-quote" data-office-form novalidate aria-labelledby="oq-h">
       <h2 id="oq-h" class="h3">Get an office quote</h2>
       <div class="field"><label for="o-biz">Business name</label><input id="o-biz" name="business" autocomplete="organization" required aria-describedby="o-biz-err"><p class="err" id="o-biz-err" hidden>Enter your business name.</p></div>
       <div class="field"><label for="o-name">Your name</label><input id="o-name" name="name" autocomplete="name" required aria-describedby="o-name-err"><p class="err" id="o-name-err" hidden>Enter your name.</p></div>
@@ -918,7 +861,7 @@ def areas_page():
 def faq_page():
     R = ""
     return f"""{breadcrumbs(R, [("FAQ", None)])}
-{page_hero("Questions", "Frequently asked questions", "Prices, what's included, our re-clean promise and how booking works. Can't find your answer? Text " + PHONE + ".")}
+{page_hero("Questions", "Frequently asked questions", "Free quotes, what's included, our re-clean promise and how booking works. Can't find your answer? Text " + PHONE + ".")}
 <section class="sec sec-tint" aria-labelledby="qa-h">
   <div class="wrap wrap-narrow"><h2 id="qa-h" class="sr-only">Questions and answers</h2>{faq_items()}</div>
 </section>
@@ -932,9 +875,9 @@ def privacy():
     <p class="fine">Last updated {datetime.date.today().strftime("%B %-d, %Y")}</p>
     <p><strong>In short: we use the details you send only to reply to your request. We never sell or share them.</strong></p>
     <h2>What we collect</h2>
-    <p>When you send an estimate or office request, we receive what you type: your first name, mobile number, email if you add one, ZIP code, details about your home or business, your preferred day and any notes. The estimate tool itself works in your browser and sends nothing until you press send.</p>
+    <p>When you send a quote or office request, we receive what you type: your first name, mobile number, email if you add one, ZIP code, details about your home or business, your preferred day and any notes. The quote form works in your browser and sends nothing until you press send.</p>
     <h2>How we use it</h2>
-    <p>Cassius or Jarlene use your details to reply by text or call about your request, to confirm your price and schedule, and to keep notes about your home so each visit starts where the last one finished.</p>
+    <p>Cassius or Jarlene use your details to reply by text or call about your request, to send your quote and confirm your schedule, and to keep notes about your home so each visit starts where the last one finished.</p>
     <h2>Who else sees it</h2>
     <p>Requests sent through this site are delivered to us by a form service, which passes them on to our inbox. If you choose "send by text", your message goes through your own phone carrier. We do not sell, rent or share your details with anyone for marketing.</p>
     <h2>Cookies and tracking</h2>
@@ -950,10 +893,10 @@ def terms():
   <div class="wrap wrap-narrow">
     <h1>Terms</h1>
     <p class="fine">Last updated {datetime.date.today().strftime("%B %-d, %Y")}</p>
-    <h2>Estimates</h2>
-    <p>Online estimates are for a home in normal condition with regular access. We confirm the final price with you before your first clean, and nothing is charged until you agree. Your first clean, or a clean more than a month after a professional clean, is priced higher because it takes longer.</p>
+    <h2>Quotes</h2>
+    <p>Quotes are free and come by text from the owners. They are for a home in normal condition with regular access. We confirm your quote with you before your first clean, and nothing is charged until you agree. A first clean, or a clean more than a month after a professional clean, takes longer, and your quote allows for that.</p>
     <h2>No contracts</h2>
-    <p>There are no contracts, membership fees or sign-up fees. Recurring discounts apply while you keep a weekly, every-2-weeks or monthly schedule. You can change or pause your schedule by text.</p>
+    <p>There are no contracts, membership fees or sign-up fees. You can change or pause your weekly, every-2-weeks or monthly schedule by text.</p>
     <h2>What's included</h2>
     <p>We bring our own supplies and equipment unless you ask us to use yours. Not included: <span data-not-included>{e(S["notIncluded"])}</span></p>
     <h2>Re-clean promise</h2>
@@ -965,100 +908,12 @@ def terms():
   </div>
 </section>"""
 
-def photo_guide():
-    """A private checklist for the owners (noindex, not in the menu or sitemap)."""
-    def ticks(items):
-        return '<ul class="ticks">' + "".join(f"<li>{icon('check',18)}<span>{t}</span></li>" for t in items) + "</ul>"
-    def slot(n, title, where, img, w, h, items, alt):
-        return f"""<article class="card pg-slot">
-  <div class="pg-img"><img src="{img}" width="{w}" height="{h}" loading="lazy" decoding="async" alt="{e(alt)}"><span class="ex-badge">Example photo</span></div>
-  <div class="card-body">
-    <p class="eyebrow">Photo {n}</p>
-    <h2>{title}</h2>
-    <p class="fine">Where it goes: {where}</p>
-    {ticks(items)}
-  </div>
-</article>"""
-    svc = [("Recurring cleaning", "you or your team cleaning a living room or kitchen", "assets/examples/recurring.webp"),
-           ("Deep cleaning", "a close-up of detail work: a shower, an oven, baseboards", "assets/examples/deep.webp"),
-           ("Move-in / move-out", "an empty, finished room or kitchen, ready for the new owners", "assets/examples/move.webp"),
-           ("Office and commercial", "an office, shop or studio you clean, after hours", "assets/examples/commercial.webp")]
-    svc_html = "".join(f"""<figure class="pg-mini"><div class="pg-img"><img src="{f}" width="640" height="420" loading="lazy" decoding="async" alt=""><span class="ex-badge">Example photo</span></div>
-  <figcaption><strong>{t}</strong><span>{d}</span></figcaption></figure>""" for t, d, f in svc)
-    work = "".join(f'<li><img src="{w["file"]}" width="640" height="480" loading="lazy" decoding="async" alt="{e(w["alt"])}"></li>'
-                   for w in (EX or {}).get("work", [])[:4])
-    return f"""<section class="phero">
-  <div class="wrap phero-in">
-    <p class="eyebrow">For Cassius &amp; Jarlene</p>
-    <h1>The photos your website needs</h1>
-    <p class="lead">Your website shows labelled example photos for now. Each photo you send replaces one of them, so visitors see your real team and your real work. This page shows what to take for each spot.</p>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap wrap-narrow pg">
-    {slot(1, "The two of you together", "the top of the home page and the About page", "assets/examples/team.webp", 960, 1200, [
-        "Both of you, side by side, in your work uniforms or matching shirts.",
-        "Daylight: face a window, or stand outside in the shade. No flash.",
-        "Smile and look at the camera. A tidy room, a client's front door or your van behind you works well.",
-        "Hold the phone upright, at chest height, and take ten or more. Send your three favorites.",
-      ], "Example photo: a cleaning team in matching uniforms in a bright living room")}
-
-    <article class="card pg-slot pg-wide">
-      <div class="card-body">
-        <p class="eyebrow">Photos 2 to 5</p>
-        <h2>One photo for each service</h2>
-        <p class="fine">Where they go: the four service cards on the home page</p>
-        <div class="pg-grid">{svc_html}</div>
-        {ticks([
-          "Hold the phone sideways (landscape).",
-          "Tidy the shot first, and turn on the room lights.",
-          "Leave out clients' faces, house numbers, mail and family photos.",
-        ])}
-      </div>
-    </article>
-
-    <article class="card pg-slot pg-wide">
-      <div class="card-body">
-        <p class="eyebrow">Photos 6 and up</p>
-        <h2>Your finished work</h2>
-        <p class="fine">Where they go: the moving photo strip on the home page</p>
-        <ul class="pg-work">{work}</ul>
-        {ticks([
-          "Finished kitchens, bathrooms and living rooms, six to ten photos.",
-          "Before-and-after pairs are best: take both from the same spot.",
-          "Ask the client first, and leave out anything personal.",
-          "Hold the phone sideways (landscape).",
-        ])}
-      </div>
-    </article>
-
-    <article class="card pg-slot pg-wide">
-      <div class="card-body">
-        <p class="eyebrow">Also needed</p>
-        <h2>Your Google review links</h2>
-        <p>These turn on the reviews section and the "Leave a review" button.</p>
-        <ol class="pg-steps">
-          <li>On your phone, open Google Maps or Google Search, signed in to the account that manages your business.</li>
-          <li>Open your business profile and tap <strong>Ask for reviews</strong>. Copy that link.</li>
-          <li>Also copy the link to your reviews page (search for your business name and tap <strong>Reviews</strong>, then <strong>Share</strong>).</li>
-        </ol>
-      </div>
-    </article>
-
-    <div class="pg-send">
-      <h2>How to send them</h2>
-      <p>Send the original photos from your phone's gallery to Andrew. Screenshots and photos sent through Facebook come out blurry, so please avoid those. If your phone asks, choose <strong>Actual size</strong>.</p>
-    </div>
-  </div>
-</section>"""
-
 def notfound():
     return f"""<section class="sec nf">
   <div class="wrap wrap-narrow center">
     <p class="eyebrow">Page not found</p>
     <h1>We couldn't find that page</h1>
-    <p class="lead">The page may have moved. You can still see your price in 60 seconds, or text the owners directly.</p>
+    <p class="lead">The page may have moved. You can still ask for a free quote, or text the owners directly.</p>
     {cta_buttons()}
     <p><a class="link-arrow" href="{BASE}index.html">Back to the home page {icon("arrow",18)}</a></p>
   </div>
@@ -1068,7 +923,7 @@ def notfound():
 PAGES = [
     dict(path="index.html", slug="home", active="home",
          title="Spring Cleaning Services | Owner-Run House Cleaning in Atlanta",
-         desc="Owner-run house and office cleaning across metro Atlanta for 10+ years. See your price in 60 seconds, then text it to Cassius & Jarlene. Insured, no contracts.",
+         desc="Owner-run house and office cleaning across metro Atlanta for 10+ years. Ask for a free quote and Cassius & Jarlene reply by text. Insured, no contracts.",
          body=home),
     dict(path="about.html", slug="about", active="about",
          title="Meet Cassius & Jarlene | Spring Cleaning Services, Atlanta",
@@ -1090,7 +945,7 @@ PAGES = [
          body=areas_page),
     dict(path="faq.html", slug="faq", active="faq",
          title="House Cleaning FAQ | Spring Cleaning Services, Atlanta",
-         desc="Answers on pricing, first cleans, contracts, supplies, what's included and our free re-clean promise. Spring Cleaning Services, metro Atlanta.",
+         desc="Answers on free quotes, first cleans, contracts, supplies, what's included and our free re-clean promise. Spring Cleaning Services, metro Atlanta.",
          body=faq_page),
     dict(path="privacy.html", slug="privacy", active=None,
          title="Privacy | Spring Cleaning Services",
@@ -1098,21 +953,23 @@ PAGES = [
          body=privacy),
     dict(path="terms.html", slug="terms", active=None,
          title="Terms | Spring Cleaning Services",
-         desc="Estimates, no-contract scheduling, what's included and our 24-hour re-clean promise at Spring Cleaning Services, Atlanta.",
+         desc="Free quotes, no-contract scheduling, what's included and our 24-hour re-clean promise at Spring Cleaning Services, Atlanta.",
          body=terms),
-    dict(path="photo-guide.html", slug="guide", active=None, noindex=True,
-         title="Photo guide for the owners | Spring Cleaning Services",
-         desc="What to photograph for the Spring Cleaning Services website: the team photo, one photo per service, finished work and the Google review links.",
-         body=photo_guide),
     dict(path="404.html", slug="nf", active=None, abs=BASE, noindex=True,
          title="Page not found | Spring Cleaning Services",
-         desc="This page could not be found. Get your Spring Cleaning Services estimate in 60 seconds or text the owners.",
+         desc="This page could not be found. Ask Spring Cleaning Services for a free quote or text the owners.",
          body=notfound),
 ]
 
+def film_len():
+    try:
+        return str(round(json.load(open(os.path.join(ROOT, "motion", "src", "timeline.json")))["total"]))
+    except (OSError, ValueError, KeyError):
+        return "40"
+
 def main():
     for p in PAGES:
-        out = page_html(p, p["body"]())
+        out = page_html(p, p["body"]()).replace("FILMLEN", film_len())
         fp = os.path.join(ROOT, p["path"])
         os.makedirs(os.path.dirname(fp), exist_ok=True)
         open(fp, "w", encoding="utf-8").write(out)
@@ -1123,7 +980,7 @@ def main():
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n")
-    print("Built", len(PAGES), "pages. From prices:", FROM, "Plans (3 bed/2 bath):", PLAN)
+    print("Built", len(PAGES), "pages.")
 
 if __name__ == "__main__":
     main()

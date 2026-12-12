@@ -1,21 +1,20 @@
 /* Spring Cleaning Services: site behaviour.
    Reads data/site.json, fills owner-editable content, runs the menu, photo strip,
-   ZIP checker, FAQ accordion, estimate panel and request forms.
+   ZIP checker, FAQ accordion, free-quote panel and request forms.
    No third-party tracking: events go to window.dataLayer and a "spring:track"
    DOM event so analytics can be wired in later. */
 (function () {
   "use strict";
 
   var doc = document, root = doc.documentElement.getAttribute("data-root") || "";
-  var E = window.SpringEstimate;
-  var SITE = null, P = E.FALLBACK;
+  var SITE = null;
+  var Q = { sizes: [], frequencies: [], addons: [], minBedrooms: 1, maxBedrooms: 6, minBathrooms: 1, maxBathrooms: 5 };
   var PHONE = "678-334-9143", TEL = "+16783349143";
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function money(n) { return "$" + n; }
 
   /* ---------- analytics hooks ---------- */
   window.dataLayer = window.dataLayer || [];
@@ -80,63 +79,6 @@
     });
   });
 
-  /* ---------- plan tabs on phones ---------- */
-  $$("[data-plan-tabs]").forEach(function (bar) {
-    var plans = bar.nextElementSibling, tabs = $$("[role=tab]", bar), ink = $(".plan-tabs-ink", bar);
-    if (!plans || !plans.classList.contains("plans")) return;
-    var mq = window.matchMedia("(max-width: 767px)"), current = "biweekly";
-    function moveInk() {
-      var t = bar.querySelector('[aria-selected="true"]'); if (!t || !ink) return;
-      ink.style.width = t.offsetWidth + "px";
-      ink.style.transform = "translateX(" + (t.offsetLeft - 4) + "px)";
-    }
-    function priceOf(id) { var n = plans.querySelector('[data-plan="' + id + '"]'); return n ? (n._target || parseInt(n.textContent.replace(/\D/g, ""), 10)) : 0; }
-    function select(id, focus, animate) {
-      var from = priceOf(current);
-      current = id;
-      tabs.forEach(function (t) {
-        var on = t.getAttribute("data-tab") === id;
-        t.setAttribute("aria-selected", on ? "true" : "false");
-        t.tabIndex = on ? 0 : -1;
-        if (on && focus) t.focus();
-      });
-      $$(".plan", plans).forEach(function (c) {
-        var on = c.getAttribute("data-plan-card") === id;
-        c.hidden = !on;
-        if (on && animate) {
-          c.classList.remove("swap-in"); void c.offsetWidth; c.classList.add("swap-in");
-          var num = $("[data-plan]", c), M = window.SpringMotion;
-          if (num && M && M.enabled) { var v = parseInt(num.textContent.replace(/\D/g, ""), 10); if (v) M.countTo(num, v, 0.45, from); }
-        }
-      });
-      moveInk();
-    }
-    function apply() {
-      if (mq.matches) {
-        bar.hidden = false; plans.classList.add("tabbed");
-        $$(".plan", plans).forEach(function (c) { c.setAttribute("role", "tabpanel"); c.setAttribute("aria-labelledby", "tab-" + c.getAttribute("data-plan-card")); c.style.opacity = ""; c.classList.add("in"); });
-        select(current, false, false);
-      } else {
-        bar.hidden = true; plans.classList.remove("tabbed");
-        $$(".plan", plans).forEach(function (c) { c.hidden = false; c.removeAttribute("role"); c.setAttribute("aria-labelledby", "plan-" + c.getAttribute("data-plan-card") + "-h"); });
-      }
-    }
-    tabs.forEach(function (t, i) {
-      t.addEventListener("click", function () { select(t.getAttribute("data-tab"), false, true); });
-      t.addEventListener("keydown", function (ev) {
-        var k = ev.key, n = null;
-        if (k === "ArrowRight") n = tabs[(i + 1) % tabs.length];
-        else if (k === "ArrowLeft") n = tabs[(i + tabs.length - 1) % tabs.length];
-        else if (k === "Home") n = tabs[0];
-        else if (k === "End") n = tabs[tabs.length - 1];
-        if (n) { ev.preventDefault(); select(n.getAttribute("data-tab"), true, true); }
-      });
-    });
-    if (mq.addEventListener) mq.addEventListener("change", apply); else if (mq.addListener) mq.addListener(apply);
-    window.addEventListener("resize", moveInk);
-    apply();
-  });
-
   /* ---------- home video: plays with sound when tapped ---------- */
   $$("[data-film]").forEach(function (box) {
     var v = $("video", box), btn = $("[data-film-play]", box);
@@ -191,17 +133,15 @@
   });
 
   /* ---------- photo strip ---------- */
-  function setupStrip(items, example) {
+  function setupStrip(items) {
     var strip = $("[data-strip]");
     if (!strip || !items || !items.length) return;
     var track = $("[data-strip-track]", strip), html = "";
-    var note = $("[data-strip-note]", strip);
-    if (note) note.hidden = !example;
     var list = items.concat(items);
     list.forEach(function (it, i) {
       var file = typeof it === "string" ? it : it.file;
       var alt = typeof it === "string" ? "" : (it.alt || "");
-      html += '<li' + (i >= items.length ? ' aria-hidden="true"' : "") + '><img src="' + root + (example ? "" : "assets/work/") + esc(file) +
+      html += '<li' + (i >= items.length ? ' aria-hidden="true"' : "") + '><img src="' + root + "assets/work/" + esc(file) +
         '" width="320" height="240" loading="lazy" decoding="async" alt="' + (i >= items.length ? "" : esc(alt)) + '"></li>';
     });
     track.innerHTML = html;
@@ -229,7 +169,7 @@
     var b = S.business || {};
     if (b.phoneDisplay) PHONE = b.phoneDisplay;
     if (b.phoneE164) TEL = b.phoneE164;
-    if (S.pricing) P = S.pricing;
+    if (S.quote) Q = Object.assign(Q, S.quote);
     if (S.serviceAreas && S.serviceAreas.zipPattern) zipRe = new RegExp(S.serviceAreas.zipPattern);
 
     if (b.hours) {
@@ -263,9 +203,10 @@
       $$("[data-owners-photo] .ov-art").forEach(function (el, i) {
         el.innerHTML = '<img src="' + root + esc(o.photo) + '" width="' + (o.photoWidth || 960) + '" height="' + (o.photoHeight || 1200) +
           '" alt="' + esc(o.photoAlt || "Cassius and Jarlene") + '"' + (i === 0 && doc.body.classList.contains("page-home") ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">';
-        el.removeAttribute("aria-hidden");
         el.classList.add("has-photo");
       });
+      $$("[data-owners-photo]").forEach(function (f) { f.hidden = false; });
+      $$("[data-owners-wrap]").forEach(function (w) { w.classList.remove("no-photo"); });
     }
     if (o.quote) {
       $$("[data-owners-quote]").forEach(function (q) { $("p", q).textContent = o.quote; q.hidden = false; });
@@ -281,7 +222,8 @@
       });
       if (s.photo) {
         $$('[data-service-photo="' + s.id + '"]').forEach(function (el) {
-          el.innerHTML = '<img src="' + root + esc(s.photo) + '" width="640" height="420" loading="lazy" decoding="async" alt="">';
+          el.innerHTML = '<img src="' + root + esc(s.photo) + '" width="640" height="480" loading="lazy" decoding="async" alt="">';
+          el.hidden = false;
         });
       }
     });
@@ -308,17 +250,14 @@
       });
     }
 
-    // example photos stand in until the owners' own photos are listed; show:false takes them all off
-    var ex = S.examplePhotos && S.examplePhotos.show ? S.examplePhotos : null;
-    if (!ex) $$("[data-example]").forEach(function (el) { el.parentNode.removeChild(el); });
+    // work photos: files the owners place in /assets/work/ and list in workPhotos.items
     var wp = S.workPhotos && S.workPhotos.items;
     if (wp && wp.length) setupStrip(wp);
-    else if (ex && ex.work && ex.work.length) setupStrip(ex.work, true);
 
-    // keep the estimate panel's extras in step with the price list
-    (P.addons || []).forEach(function (a) {
+    // keep the quote form's choices in step with site.json
+    (Q.addons || []).forEach(function (a) {
       var inp = $('input[name="addons"][value="' + a.id + '"]');
-      if (inp) $("span", inp.parentNode).innerHTML = esc(a.label) + " <b>· $" + a.price + "</b>";
+      if (inp) $("span", inp.parentNode).textContent = a.label;
     });
 
     var ld = $("#ld-business");
@@ -330,19 +269,12 @@
         var same = Object.keys(S.social || {}).filter(function (k) { return k.charAt(0) !== "_" && S.social[k]; }).map(function (k) { return S.social[k]; });
         if (same.length) d.sameAs = same;
         if (sa.cities && sa.cities.length) d.areaServed = [{ "@type": "City", name: "Atlanta" }].concat(sa.cities.map(function (c) { return { "@type": "City", name: c }; }));
-        d.priceRange = "From $" + E.fromPrices(P).regular;
         ld.textContent = JSON.stringify(d);
       } catch (e) { /* leave the pre-built JSON-LD in place */ }
     }
   }
 
-  function applyPrices() {
-    var fp = E.fromPrices(P);
-    $$("[data-from]").forEach(function (el) { var k = el.getAttribute("data-from"); if (fp[k] != null) el.textContent = money(fp[k]); });
-    $$("[data-plan]").forEach(function (el) { el.textContent = money(E.planPrice(P, el.getAttribute("data-plan"))); });
-  }
-
-  /* ---------- request sending (estimate + office) ---------- */
+  /* ---------- request sending (quote + office) ---------- */
   function smsHref(body) { return "sms:" + TEL + "?&body=" + encodeURIComponent(body); }
 
   function fallbackHtml(intro, body) {
@@ -401,8 +333,8 @@
   function validPhone(v) { var d = digits(v); return d.length === 10 || (d.length === 11 && d.charAt(0) === "1"); }
   function validEmail(v) { return !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
 
-  /* ---------- estimate panel ---------- */
-  var panel = $("#estimate"), scrim = $("[data-est-scrim]"), form = panel && $("[data-est-form]", panel);
+  /* ---------- free-quote panel ---------- */
+  var panel = $("#quote"), scrim = $("[data-est-scrim]"), form = panel && $("[data-est-form]", panel);
   var step = 1, lastFocus = null, completed = false, lastOrigin = null;
   var stepNames = { 1: "Your home", 2: "Your details", 3: "Send" };
 
@@ -412,8 +344,8 @@
     return {
       zip: $("#e-zip").value.trim(),
       type: checked("type") || "regular",
-      bedrooms: parseInt($('[data-stepper="bedrooms"] output').value || $('[data-stepper="bedrooms"] output').textContent, 10),
-      bathrooms: parseInt($('[data-stepper="bathrooms"] output').value || $('[data-stepper="bathrooms"] output').textContent, 10),
+      bedrooms: parseInt($('[data-stepper="bedrooms"] output').textContent, 10),
+      bathrooms: parseInt($('[data-stepper="bathrooms"] output').textContent, 10),
       size: $("#e-size").value,
       freq: checked("freq") || "biweekly",
       first: $('input[name="first"]', fd).checked,
@@ -422,39 +354,24 @@
   }
 
   function typeLabel(t) { return { regular: "Regular clean", deep: "Deep clean", move: "Move in / out clean" }[t] || t; }
-
-  function update() {
-    if (!panel) return;
-    var s = state(), r = E.calc(P, s);
-    var label, price, note;
-    if (r.freq.discount > 0) {
-      label = r.freq.label + ", per visit";
-      price = r.perVisit;
-      note = (r.first ? "First clean " + money(r.first) + " · " : "") + "You save " + money(r.saving) + " a visit";
-    } else {
-      label = "One-time clean";
-      price = r.first || r.perVisit;
-      note = r.first ? "Includes the extra time a first clean takes" : "Choose a schedule to save up to 20%";
-    }
-    $("[data-est-label]", panel).textContent = label;
-    var priceEl = $("[data-est-price]", panel);
-    if (window.SpringMotion && SpringMotion.enabled && !panel.hidden) SpringMotion.countTo(priceEl, price, 0.45);
-    else priceEl.textContent = money(price);
-    $("[data-est-note]", panel).textContent = note;
-    return { s: s, r: r, label: label, price: price };
+  function labelOf(list, id, fallbackSel) {
+    var hit = (list || []).filter(function (x) { return x.id === id; })[0];
+    if (hit) return hit.label;
+    var el = fallbackSel && $(fallbackSel);
+    return el ? el.textContent.trim() : id;
   }
 
   function summaryText() {
-    var u = update(), s = u.s, r = u.r;
-    var addons = s.addons.map(function (id) { var a = P.addons.filter(function (x) { return x.id === id; })[0]; return a ? a.label : id; });
-    var size = (P.sizes.filter(function (x) { return x.id === s.size; })[0] || {}).label || "";
+    var s = state();
+    var addons = s.addons.map(function (id) { return labelOf(Q.addons, id, 'input[name="addons"][value="' + id + '"] + span'); });
+    var size = labelOf(Q.sizes, s.size, '#e-size option[value="' + s.size + '"]');
     var rows = [
       ["Clean", typeLabel(s.type)],
       ["Home", s.bedrooms + " bed / " + s.bathrooms + " bath" + (size ? ", " + size : "")],
-      ["How often", r.freq.label],
+      ["How often", labelOf(Q.frequencies, s.freq, 'input[name="freq"][value="' + s.freq + '"] + span')],
+      ["First clean", s.first ? "Yes, or over a month since a professional clean" : "No"],
       ["Extras", addons.length ? addons.join(", ") : "None"],
       ["ZIP code", s.zip],
-      ["Estimate", r.freq.discount > 0 ? money(r.perVisit) + " a visit" + (r.first ? " (first clean " + money(r.first) + ")" : "") : money(r.first || r.perVisit)],
       ["Name", $("#e-name").value.trim()],
       ["Mobile", $("#e-phone").value.trim()]
     ];
@@ -479,7 +396,7 @@
       $("[data-est-summary]", panel).innerHTML = rows.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("");
       $("[data-est-result]", panel).innerHTML = "";
       $("[data-est-send]", panel).disabled = false;
-      if (!completed) { completed = true; track("estimate_complete", { price: update().price }); }
+      if (!completed) { completed = true; track("quote_complete", { type: state().type }); }
     }
     $(".est-body", panel).scrollTop = 0;
     var first = $('.est-pane[data-step="' + n + '"] input:not([type=hidden]):not([tabindex="-1"]), .est-pane[data-step="' + n + '"] select', panel);
@@ -525,8 +442,7 @@
     else requestAnimationFrame(show);
     completed = false;
     goStep(1);
-    update();
-    if (location.hash !== "#estimate") { try { history.pushState({ est: 1 }, "", "#estimate"); } catch (e) { /* file:// */ } }
+    if (location.hash !== "#quote") { try { history.pushState({ quote: 1 }, "", "#quote"); } catch (e) { /* file:// */ } }
   }
 
   function closePanel(fromPop) {
@@ -536,7 +452,7 @@
     doc.body.classList.remove("est-open");
     var finish = function () { panel.hidden = true; scrim.hidden = true; };
     if (reduceMotion) finish(); else setTimeout(finish, 180);
-    if (!fromPop && location.hash === "#estimate") {
+    if (!fromPop && location.hash === "#quote") {
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ }
     }
     if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -544,7 +460,7 @@
 
   if (panel) {
     doc.addEventListener("click", function (ev) {
-      var t = ev.target.closest && ev.target.closest("[data-open-estimate]");
+      var t = ev.target.closest && ev.target.closest("[data-open-quote]");
       if (!t) return;
       ev.preventDefault();
       openPanel({ freq: t.getAttribute("data-freq"), type: t.getAttribute("data-type"), addon: t.getAttribute("data-addon"), origin: t });
@@ -559,24 +475,22 @@
       if (ev.shiftKey && (doc.activeElement === first || !panel.contains(doc.activeElement))) { ev.preventDefault(); last.focus(); }
       else if (!ev.shiftKey && (doc.activeElement === last || !panel.contains(doc.activeElement))) { ev.preventDefault(); first.focus(); }
     });
-    window.addEventListener("popstate", function () { if (location.hash !== "#estimate") closePanel(true); else openPanel(); });
-    window.addEventListener("hashchange", function () { if (location.hash === "#estimate" && panel.hidden) openPanel(); });
+    window.addEventListener("popstate", function () { if (location.hash !== "#quote") closePanel(true); else openPanel(); });
+    window.addEventListener("hashchange", function () { if (location.hash === "#quote" && panel.hidden) openPanel(); });
 
     $$("[data-stepper]", panel).forEach(function (st) {
       var key = st.getAttribute("data-stepper"), out = $("output", st);
       var min = key === "bedrooms" ? "minBedrooms" : "minBathrooms", max = key === "bedrooms" ? "maxBedrooms" : "maxBathrooms";
       function set(v) {
-        v = Math.max(P[min] || 1, Math.min(P[max] || 6, v));
+        v = Math.max(Q[min] || 1, Math.min(Q[max] || 6, v));
         out.value = String(v); out.textContent = String(v);
-        $("[data-dec]", st).disabled = v <= (P[min] || 1);
-        $("[data-inc]", st).disabled = v >= (P[max] || 6);
-        update();
+        $("[data-dec]", st).disabled = v <= (Q[min] || 1);
+        $("[data-inc]", st).disabled = v >= (Q[max] || 6);
       }
       $("[data-dec]", st).addEventListener("click", function () { set(parseInt(out.textContent, 10) - 1); });
       $("[data-inc]", st).addEventListener("click", function () { set(parseInt(out.textContent, 10) + 1); });
       set(parseInt(out.textContent, 10));
     });
-    form.addEventListener("change", update);
     form.addEventListener("input", function (ev) {
       if (ev.target.id === "e-zip") {
         var v = digits(ev.target.value).slice(0, 5); ev.target.value = v;
@@ -597,25 +511,25 @@
       if (!validateStep(2)) { goStep(2); validateStep(2); return; }
       var box = $("[data-est-result]", panel), btn = $("[data-est-send]", panel);
       var rows = summaryText();
-      var body = "Hi Cassius & Jarlene, here is my estimate from your website.\n" + rows.map(function (r) { return r[0] + ": " + r[1]; }).join("\n");
+      var body = "Hi Cassius & Jarlene, I'd like a free quote, please.\n" + rows.map(function (r) { return r[0] + ": " + r[1]; }).join("\n");
       var fields = {}; rows.forEach(function (r) { fields[r[0]] = r[1]; });
-      track("form_submit", { form: "estimate" });
+      track("form_submit", { form: "quote" });
 
       if ($("#e-company").value) { // honeypot: never send
         box.innerHTML = fallbackHtml("We couldn't send this from the website. Tap below to send it by text instead.", body);
         bindCopy(box); return;
       }
       btn.disabled = true; btn.textContent = "Sending…";
-      send(fields, "New estimate: " + fields.Name + ", " + fields.Estimate).then(function (res) {
-        btn.textContent = "Send my estimate to the owners";
+      send(fields, "New quote request: " + fields.Name + ", " + fields.Clean).then(function (res) {
+        btn.textContent = "Send my quote request";
         if (res.ok) {
           btn.hidden = true;
-          box.innerHTML = '<div class="result result-ok" role="status"><p><strong>Sent.</strong> Cassius or Jarlene will text you at ' + esc(fields.Mobile) + ' to confirm your price and day.</p></div>';
-          track("form_sent", { form: "estimate", price: update().price });
+          box.innerHTML = '<div class="result result-ok" role="status"><p><strong>Sent.</strong> Cassius or Jarlene will text you at ' + esc(fields.Mobile) + ' with your quote.</p></div>';
+          track("form_sent", { form: "quote" });
         } else {
           btn.disabled = false;
           var intro = res.reason === "no-endpoint"
-            ? "Tap below to send your estimate to the owners by text. It goes straight to their phone."
+            ? "Tap below to send your quote request to the owners by text. It goes straight to their phone."
             : "We couldn't send it from the website just now. Tap below to send it by text instead.";
           box.innerHTML = fallbackHtml(intro, body);
           bindCopy(box);
@@ -662,12 +576,10 @@
   }
 
   /* ---------- boot ---------- */
-  applyPrices();
-  update();
   fetch(root + "data/site.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error("site.json " + r.status); return r.json(); })
-    .then(function (S) { SITE = S; window.SPRING_SITE = S; applySite(S); applyPrices(); update(); doc.documentElement.classList.add("site-ready"); })
+    .then(function (S) { SITE = S; window.SPRING_SITE = S; applySite(S); doc.documentElement.classList.add("site-ready"); })
     .catch(function () { doc.documentElement.classList.add("site-ready"); });
 
-  if (location.hash === "#estimate") openPanel();
+  if (location.hash === "#quote") openPanel();
 })();
