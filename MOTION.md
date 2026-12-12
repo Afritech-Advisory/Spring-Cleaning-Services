@@ -57,6 +57,11 @@ Kept for meaning only: the red error state (#b3261e) and the green "We clean in 
 | Labels | Montserrat 700, upper case, 0.08 em | 0.82rem | 26 px |
 
 The script face appears once, in the home hero, and nowhere else. Inter is no longer used.
+
+Phones, up to 767 px (revision 3.1, Andrew, 12 Dec 2026): the header logo mark is 120 px and the
+wordmark 3x ("SPRING" 3.45rem, "Cleaning Services" 2.35rem) in a two-row header that scrolls away;
+only the Free quote / Call / Text bar stays fixed. Text inside cards and boxes is 19 px, card titles
+1.95rem, the menu button 64 px. Desktop and tablet are unchanged.
 Fonts are embedded in every self-contained motion file (Montserrat and Cormorant Garamond,
 SIL Open Font License).
 
